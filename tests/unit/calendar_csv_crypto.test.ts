@@ -38,7 +38,7 @@ describe('Calendar (.ics), CSV, and Crypto Core Modules (TDD)', () => {
       expect(lines[7]).toBe('DTSTAMP:20270314T140000Z');
       expect(lines[8]).toBe('DTSTART:20270314T140000Z');
       expect(lines[9]).toBe('DTEND:20270314T160000Z');
-      expect(lines[10]).toBe("SUMMARY:Leo's 6th Birthday - Leo's 6th\\; Birthday\\, Party\\\\Fun");
+      expect(lines[10]).toBe("SUMMARY:Leo's 6th\\; Birthday\\, Party\\\\Fun");
       expect(lines[11]).toBe('LOCATION:Jump Zone\\, Sandyford\\, Dublin 18');
       expect(lines[12]).toBe(
         'DESCRIPTION:Leo is turning 6!\\nDrop-off Time: 13:50\\nCollection Time: 16:00\\nNote: Arrive early\\, bring socks\\; enjoy!'

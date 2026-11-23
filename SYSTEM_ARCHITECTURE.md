@@ -268,7 +268,7 @@ party-nest/
 
 - **输入**：`Event` 的标题、寿星名字、UTC 起止时间、Drop-off / Collection 时间、场馆名称与地址。
 - **输出**：符合 RFC 5545 规范的 iCalendar 文本字符串（`\r\n` 换行与 75 字节折行转义）：
-  - `SUMMARY`: `{ChildName}'s {TurningAge}th Birthday Party ({EventTitle})`
+  - `SUMMARY`: `{EventTitle}`（直接使用活动 `title`，避免与活动标题中的寿星名字和年龄重复拼接）
   - `DTSTART` / `DTEND`: 采用 UTC 格式 `YYYYMMDDTHHMMSSZ`
   - `LOCATION`: `{VenueName}, {VenueAddress}`
   - `DESCRIPTION`: 自动写入格式化后的当地时区 `Drop-off Time`、`Collection Time`、`Schedule Note` 与注意事项。

@@ -54,7 +54,7 @@ export function generateEventIcs(event: CalendarEventInput): string {
     `DTSTAMP:${toIcsUtcTimestamp(event.partyStartAt)}`,
     `DTSTART:${toIcsUtcTimestamp(event.partyStartAt)}`,
     `DTEND:${toIcsUtcTimestamp(event.partyEndAt)}`,
-    `SUMMARY:${escapeIcsText(`${event.childName}'s ${event.turningAge}th Birthday - ${event.title}`)}`,
+    `SUMMARY:${escapeIcsText(event.title)}`,
     `LOCATION:${escapeIcsText(`${event.venueName}, ${event.venueAddress}`)}`,
     `DESCRIPTION:${escapeIcsText(descriptionParts.join('\n'))}`,
     'END:VEVENT',
