@@ -24,7 +24,8 @@ export interface ResolvedPublicEvent {
 
 function toPublicEventView(
   e: PartyEvent,
-  rsvpState: DeadlineEvaluationResult
+  rsvpState: DeadlineEvaluationResult,
+  turnstileSiteKey: string | null
 ): PublicEventView {
   return {
     title: e.title, childName: e.childName, turningAge: e.turningAge,
@@ -37,7 +38,7 @@ function toPublicEventView(
     importantInfo: e.importantInfo,
     whatsappNumber: e.showWhatsapp ? e.whatsappNumber : null,
     showWhatsapp: e.showWhatsapp, status: e.status,
-    importantUpdateNote: e.importantUpdateNote, rsvpState
+    importantUpdateNote: e.importantUpdateNote, turnstileSiteKey, rsvpState
   };
 }
 
@@ -71,7 +72,11 @@ export async function handleGetPublicEvent(
   if (!resolved || !resolved.rsvpState.isPubliclyVisible) {
     return jsonError('EVENT_NOT_FOUND', 'This invitation link is not active.', 404);
   }
-  return jsonSuccess(toPublicEventView(resolved.event, resolved.rsvpState));
+  const isProdSecret = Boolean(
+    env.TURNSTILE_SECRET_KEY && !env.TURNSTILE_SECRET_KEY.startsWith('1x0000000000000000000000000000000AA')
+  );
+  const siteKey = isProdSecret ? (env.TURNSTILE_SITE_KEY ?? null) : null;
+  return jsonSuccess(toPublicEventView(resolved.event, resolved.rsvpState, siteKey));
 }
 
 export async function handleGetPublicCalendarIcs(

@@ -29,7 +29,8 @@ const SANDBOX_BASE_EVENT: Omit<PublicEventView, 'themeId' | 'themeVariant' | 'si
   whatsappNumber: '+353 87 123 4567',
   showWhatsapp: true,
   status: 'published',
-  importantUpdateNote: null
+  importantUpdateNote: null,
+  turnstileSiteKey: null
 };
 
 function buildSandboxMockEvent(params: {

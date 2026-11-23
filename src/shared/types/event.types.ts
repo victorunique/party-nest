@@ -126,5 +126,6 @@ export interface PublicEventView {
   readonly showWhatsapp: boolean;
   readonly status: EventStatus;
   readonly importantUpdateNote: string | null;
+  readonly turnstileSiteKey: string | null;
   readonly rsvpState: DeadlineEvaluationResult;
 }

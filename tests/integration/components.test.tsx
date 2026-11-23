@@ -37,6 +37,7 @@ const SAMPLE_PUBLIC_EVENT: PublicEventView = {
   showWhatsapp: true,
   status: 'published',
   importantUpdateNote: 'Note: Entrance via side door',
+  turnstileSiteKey: null,
   rsvpState: {
     isPubliclyVisible: true,
     isRsvpOpen: true,
@@ -438,5 +439,51 @@ describe('React Component Integration Tests', () => {
     fireEvent.click(screen.getByTestId('start-rotate-token-btn'));
     fireEvent.click(screen.getByTestId('confirm-rotate-token-btn'));
     await waitFor(() => expect(onRotate).toHaveBeenCalledTimes(1));
+  });
+
+  it('GuestInvitationView mounts TurnstileWidget when turnstileSiteKey is provided and submits real token', () => {
+    const callbacks: Array<(token: string) => void> = [];
+    const mockRemove = vi.fn();
+    window.turnstile = {
+      render: (_container, opts) => {
+        callbacks.push(opts.callback);
+        return 'widget-1';
+      },
+      remove: mockRemove
+    };
+
+    const handleSubmit = vi.fn().mockResolvedValue(undefined);
+    const { unmount } = render(
+      <GuestInvitationView
+        event={{ ...SAMPLE_PUBLIC_EVENT, turnstileSiteKey: '0x4AAAAAA_REAL_SITE_KEY' }}
+        publicToken="pub-tok-1"
+        submittedRecord={null}
+        onSubmitRsvp={handleSubmit}
+        isSubmitting={false}
+        apiError={null}
+        fieldErrors={{}}
+      />
+    );
+
+    fireEvent.click(screen.getByTestId('choice-accept'));
+    expect(screen.getByTestId('turnstile-widget')).toBeInTheDocument();
+    expect(screen.getByTestId('submit-rsvp-btn')).toBeDisabled();
+
+    callbacks[0]?.('real-cf-turnstile-token-xyz');
+    fireEvent.change(screen.getByLabelText('Invited Child First Name 1'), {
+      target: { value: 'Alfie' }
+    });
+    fireEvent.change(screen.getByLabelText(/Parent or Guardian's Name/i), {
+      target: { value: 'Victor' }
+    });
+
+    fireEvent.click(screen.getByTestId('submit-rsvp-btn'));
+    expect(handleSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ turnstileToken: 'real-cf-turnstile-token-xyz' })
+    );
+
+    unmount();
+    expect(mockRemove).toHaveBeenCalledWith('widget-1');
+    delete window.turnstile;
   });
 });

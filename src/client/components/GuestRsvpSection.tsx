@@ -4,6 +4,7 @@ import { EN_GB_COPY } from '../../shared/constants/copy.en-gb';
 import type { PublicEventView } from '../../shared/types/event.types';
 import type { PublicRsvpSubmitDto, RsvpRecord, RsvpStatus } from '../../shared/types/rsvp.types';
 import { DynamicNameListInput } from './DynamicNameListInput';
+import { TurnstileWidget } from './TurnstileWidget';
 
 export function GuestReadOnlyCard({ event }: { readonly event: PublicEventView }): React.ReactElement {
   const isFull = event.rsvpState.closeReason === 'CAPACITY_REACHED';
@@ -180,19 +181,31 @@ function formatDeadlineHint(event: PublicEventView): string {
   return utc ? `Please RSVP by ${formatEnGbDateTime(utc, event.timezone).fullLabel}` : 'RSVPs are currently open';
 }
 
-function buildPublicRsvpDto(status: RsvpStatus, draft: FormDraftState, idempotencyKey: string): PublicRsvpSubmitDto {
+function buildPublicRsvpDto(
+  status: RsvpStatus,
+  draft: FormDraftState,
+  idempotencyKey: string,
+  turnstileToken: string | null
+): PublicRsvpSubmitDto {
   return {
     status, invitedChildren: draft.invitedChildren, parentName: draft.parentName,
     siblings: status === 'attending' ? draft.siblings : [],
     contact: draft.contact || null, message: draft.message || null,
-    idempotencyKey, turnstileToken: 'managed-pass-token'
+    idempotencyKey, turnstileToken: turnstileToken ?? 'dev-bypass-token'
   };
 }
 
 function SubmitButtonAndAlert(props: {
   readonly isSubmitting: boolean;
+  readonly isWaitingTurnstile: boolean;
   readonly apiError: string | null;
 }): React.ReactElement {
+  const disabled = props.isSubmitting || props.isWaitingTurnstile;
+  const label = props.isSubmitting
+    ? 'Sending RSVP...'
+    : props.isWaitingTurnstile
+      ? 'Completing security check...'
+      : 'Send RSVP';
   return (
     <>
       {props.apiError && (
@@ -200,8 +213,8 @@ function SubmitButtonAndAlert(props: {
           {props.apiError}
         </div>
       )}
-      <button type="submit" disabled={props.isSubmitting} data-testid="submit-rsvp-btn" className="min-h-12 w-full rounded-2xl bg-[var(--theme-primary)] px-5 py-3.5 text-base font-extrabold text-white">
-        {props.isSubmitting ? 'Sending RSVP...' : 'Send RSVP'}
+      <button type="submit" disabled={disabled} data-testid="submit-rsvp-btn" className="min-h-12 w-full rounded-2xl bg-[var(--theme-primary)] px-5 py-3.5 text-base font-extrabold text-white disabled:opacity-60">
+        {label}
       </button>
     </>
   );
@@ -219,9 +232,12 @@ export function GuestRsvpFormCard(props: GuestRsvpFormCardProps): React.ReactEle
   const [status, setStatus] = useState<RsvpStatus | null>(null);
   const draft = useRsvpFormDraft();
   const [idempotencyKey] = useState(() => crypto.randomUUID());
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const requiresTurnstile = Boolean(props.event.turnstileSiteKey);
+
   const handleSubmit = async (e: React.FormEvent): Promise<void> => {
     e.preventDefault();
-    if (status) await props.onSubmitRsvp(buildPublicRsvpDto(status, draft, idempotencyKey));
+    if (status) await props.onSubmitRsvp(buildPublicRsvpDto(status, draft, idempotencyKey, turnstileToken));
   };
 
   return (
@@ -233,7 +249,8 @@ export function GuestRsvpFormCard(props: GuestRsvpFormCardProps): React.ReactEle
       <form onSubmit={handleSubmit} className="space-y-4">
         <ChoiceToggleButtons status={status} onSelect={setStatus} />
         {status && <RsvpExpandedFields event={props.event} status={status} draft={draft} fieldErrors={props.fieldErrors} />}
-        {status && <SubmitButtonAndAlert isSubmitting={props.isSubmitting} apiError={props.apiError} />}
+        {status && <TurnstileWidget siteKey={props.event.turnstileSiteKey} onToken={setTurnstileToken} />}
+        {status && <SubmitButtonAndAlert isSubmitting={props.isSubmitting} isWaitingTurnstile={requiresTurnstile && !turnstileToken} apiError={props.apiError} />}
       </form>
     </section>
   );
