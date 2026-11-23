@@ -33,10 +33,10 @@ It enables a single host (Admin) to manage multiple birthday party events across
 Organising a child's birthday party often involves handing out printed A6 invitation cards and then spending days tracking replies, sibling requests, and drop-off/collection questions over WhatsApp. **Party Nest** streamlines this entire lifecycle while running within Cloudflare's Free Plan limits:
 
 - **Single Admin + Multi-Event D1 Isolation**: Protected by a salted SHA-256 Passcode and `HttpOnly` session cookies. Every birthday party gets its own internal UUID and a cryptographically random 128-bit+ `public_token`.
-- **Boys & Girls Visual Presets + 9 Illustrated Artworks + Custom Image Upload**:
+- **Boys & Girls Visual Presets + 10 Illustrated Artworks + Custom Image Upload**:
   - **Custom Upload (First Slot)**: Upload your own party header image in **PNG, JPG, WebP, or SVG** format (recommended `1200×675px`, 16:9 aspect ratio, max **5 MB**), with client-side smart compression and SVG XSS sanitization.
   - **Boys Style (`#175CD3`)**: *Dino Adventure*, *Grand Prix Racing*, *Sky Aviation*, *Super Hero*, *Building Blocks*.
-  - **Girls Style (`#E86BA4` / `#C83E7B`)**: *Dolls & Toys*, *Woodland Animals*, *Dreamy Rainbow*, *Blossom Garden*.
+  - **Girls Style (`#E86BA4` / `#C83E7B`)**: *Dolls & Toys*, *Woodland Animals*, *Dreamy Rainbow*, *Blossom Garden*, *Magical Unicorn*.
 - **Multi-Child & Multi-Sibling Name Collection**: Invited parents can dynamically add **1 or more invited children's first names** (e.g. twins) and **0 or more accompanying siblings' first names** according to the party's sibling policy (`Invited Children Only`, `Siblings Welcome`, or `Siblings Subject to Approval`).
 - **Simple One-Time Guest Submission + Full Host Editing**: Guests submit their RSVP in seconds without creating an account or managing edit tokens. If plans change, guests message the host via the on-page WhatsApp button, and the host can edit all fields of any RSVP directly in the Admin dashboard.
 - **Relative RSVP Deadline Offset & Read-Only Mode**: Configure deadlines relative to Party Start Time (`0` = no automatic deadline, `180` = 3h before, `1440` = 1d before, `4320` = 3d before, or custom hours). Once closed, the QR code link automatically switches to **Read-Only Mode** so parents can still check Drop-off / Collection times, venue address, map links, and download the `.ics` calendar entry on party day.

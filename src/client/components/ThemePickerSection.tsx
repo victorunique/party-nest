@@ -119,9 +119,7 @@ function CustomUploadCard(props: {
       <div className="mt-2 space-y-1">
         <div className="flex items-center justify-between gap-1">
           <p className="text-xs font-extrabold text-slate-900">Custom Image</p>
-          <button type="button" onClick={() => inputRef.current?.click()} className="text-[11px] font-bold text-blue-600 hover:underline">
-            {props.customUrl ? 'Replace' : 'Browse'}
-          </button>
+          {props.customUrl && <button type="button" onClick={() => inputRef.current?.click()} className="text-[11px] font-bold text-blue-600 hover:underline">Replace</button>}
         </div>
         <p className="text-[10px] leading-tight text-slate-500">PNG, JPG, WebP, SVG · Recommended 1200×675px (16:9) · Max 5 MB</p>
         {props.error && <p role="alert" className="text-[11px] font-semibold text-rose-600">{props.error}</p>}

@@ -231,7 +231,7 @@ sequenceDiagram
 | 主题预设 | 核心色彩 Token | 预设插图变体 (`theme_variant`) | 视觉氛围 |
 | :--- | :--- | :--- | :--- |
 | **Boys Preset** | 主色：活力宝蓝 `#175CD3`<br>背景色：云朵浅蓝 `#F0F7FF`<br>点缀色：暖阳黄 `#FDB022`<br>文字色：深海石板 `#0F172A` | 1. `dino` (恐龙探险)<br>2. `racing` (疾速赛车)<br>3. `aviation` (蓝天飞机)<br>4. `hero` (原创超级英雄冒险)<br>5. `blocks` (创意拼插积木) | 明快、充满活力、清晰的卡片几何边界 |
-| **Girls Preset** | 主色：甜美玫瑰粉 `#E86BA4`<br>背景色：樱花浅粉 `#FFF5F9`<br>点缀色：柔和薰衣草紫 `#A855F7`<br>文字色：深梅紫灰 `#1E1B4B` | 1. `dolls` (童话娃娃与玩具)<br>2. `animals` (森林萌宠小动物)<br>3. `cartoon` (梦幻可爱卡通与彩虹)<br>4. `flowers` (春日花园与花朵) | 温暖、柔和、圆润的卡片与星光/花瓣点缀 |
+| **Girls Preset** | 主色：甜美玫瑰粉 `#E86BA4`<br>背景色：樱花浅粉 `#FFF5F9`<br>点缀色：柔和薰衣草紫 `#A855F7`<br>文字色：深梅紫灰 `#1E1B4B` | 1. `dolls` (童话娃娃与玩具)<br>2. `animals` (森林萌宠小动物)<br>3. `cartoon` (梦幻可爱卡通与彩虹)<br>4. `flowers` (春日花园与花朵)<br>5. `unicorn` (梦幻独角兽) | 温暖、柔和、圆润的卡片与星光/花瓣点缀 |
 
 - **静态资源、自定义图片上传与知识产权合规**：
   - 9 款预设插图均采用高精致度绘本矢量插画（`public/illustrations/*.svg`），在 Admin 主题选择器中以 16:9 缩略图直观预览，随 Cloudflare Workers Static Assets 边缘 CDN 零成本分发。

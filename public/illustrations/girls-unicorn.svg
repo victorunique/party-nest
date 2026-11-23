@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <linearGradient id="bg-unicorn" x1="0" y1="0" x2="640" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDF2F8"/>
+      <stop offset="50%" stop-color="#FAF5FF"/>
+      <stop offset="100%" stop-color="#EFF6FF"/>
+    </linearGradient>
+    <linearGradient id="horn-gold" x1="320" y1="54" x2="364" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <linearGradient id="mane-pink" x1="210" y1="100" x2="330" y2="230" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F472B6"/>
+      <stop offset="50%" stop-color="#C084FC"/>
+      <stop offset="100%" stop-color="#60A5FA"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" rx="28" fill="url(#bg-unicorn)"/>
+  <!-- Soft pastel clouds at bottom -->
+  <g fill="#FFFFFF" opacity="0.95">
+    <circle cx="110" cy="300" r="46"/><circle cx="174" cy="292" r="56"/><circle cx="244" cy="306" r="44"/>
+    <circle cx="408" cy="304" r="46"/><circle cx="478" cy="292" r="54"/><circle cx="546" cy="302" r="44"/>
+  </g>
+  <!-- Flowing Rainbow Tail -->
+  <path d="M220 226 C168 214 146 254 156 286 C182 280 202 266 226 256 Z" fill="#F472B6"/>
+  <path d="M220 236 C178 232 162 262 170 284 C192 278 208 266 226 258 Z" fill="#C084FC"/>
+  <!-- Cute Unicorn Body -->
+  <ellipse cx="294" cy="244" rx="76" ry="48" fill="#FFFFFF" stroke="#F9A8D4" stroke-width="3"/>
+  <!-- Legs -->
+  <rect x="242" y="270" width="22" height="44" rx="10" fill="#FFFFFF" stroke="#F9A8D4" stroke-width="3"/>
+  <rect x="242" y="300" width="22" height="14" rx="6" fill="#FACC15"/>
+  <rect x="326" y="270" width="22" height="44" rx="10" fill="#FFFFFF" stroke="#F9A8D4" stroke-width="3"/>
+  <rect x="326" y="300" width="22" height="14" rx="6" fill="#FACC15"/>
+  <!-- Neck & Flowing Pastel Mane -->
+  <path d="M278 134 C244 150 232 194 252 224 C272 214 294 202 310 184 Z" fill="url(#mane-pink)"/>
+  <path d="M312 228 C306 184 316 144 344 128 L382 146 C370 176 364 206 360 236 Z" fill="#FFFFFF" stroke="#F9A8D4" stroke-width="3"/>
+  <!-- Golden Horn -->
+  <polygon points="366,118 408,58 386,128" fill="url(#horn-gold)" stroke="#D97706" stroke-width="2"/>
+  <line x1="376" y1="104" x2="392" y2="112" stroke="#FEF9C3" stroke-width="3" stroke-linecap="round"/>
+  <line x1="386" y1="88" x2="398" y2="95" stroke="#FEF9C3" stroke-width="3" stroke-linecap="round"/>
+  <!-- Ears -->
+  <polygon points="328,128 334,94 358,120" fill="#FFFFFF" stroke="#F9A8D4" stroke-width="3"/>
+  <polygon points="335,122 338,104 350,118" fill="#FBCFE8"/>
+  <!-- Unicorn Head & Cute Face -->
+  <ellipse cx="378" cy="154" rx="48" ry="36" fill="#FFFFFF" stroke="#F9A8D4" stroke-width="3" transform="rotate(14 378 154)"/>
+  <!-- Pink Snout -->
+  <ellipse cx="412" cy="166" rx="20" ry="16" fill="#FCE7F3"/>
+  <circle cx="418" cy="162" r="2.5" fill="#EC4899"/>
+  <!-- Happy Eye & Rosy Cheek -->
+  <path d="M362 148 Q372 138 382 148" stroke="#1E1B4B" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="380" cy="164" rx="9" ry="5" fill="#F472B6" opacity="0.6"/>
+  <!-- Star Wing -->
+  <path d="M278 214 C252 184 282 164 318 194 C312 214 296 226 278 214 Z" fill="#FDE68A" stroke="#F59E0B" stroke-width="2.5"/>
+  <!-- Floating Stars & Balloons -->
+  <polygon points="122,92 128,106 144,108 132,118 135,134 122,126 109,134 112,118 100,108 116,106" fill="#FACC15"/>
+  <polygon points="518,86 523,98 536,100 526,108 529,120 518,113 507,120 510,108 500,100 513,98" fill="#F472B6"/>
+  <circle cx="212" cy="84" r="7" fill="#C084FC"/>
+  <circle cx="472" cy="144" r="6" fill="#38BDF8"/>
+  <circle cx="176" cy="168" r="5" fill="#F472B6"/>
+</svg>

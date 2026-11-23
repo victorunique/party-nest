@@ -501,6 +501,7 @@ describe('React Component Integration Tests', () => {
     expect(screen.getByTestId('variant-card-custom')).toHaveTextContent(
       'PNG, JPG, WebP, SVG · Recommended 1200×675px (16:9) · Max 5 MB'
     );
+    expect(screen.queryByRole('button', { name: 'Browse' })).not.toBeInTheDocument();
 
     const fileInput = screen.getByTestId('custom-illustration-input') as HTMLInputElement;
 

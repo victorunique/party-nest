@@ -1,7 +1,7 @@
 export type ThemeId = 'boys' | 'girls';
 
 export type BoysVariant = 'dino' | 'racing' | 'aviation' | 'hero' | 'blocks';
-export type GirlsVariant = 'dolls' | 'animals' | 'cartoon' | 'flowers';
+export type GirlsVariant = 'dolls' | 'animals' | 'cartoon' | 'flowers' | 'unicorn';
 export type ThemeVariant = BoysVariant | GirlsVariant | 'custom';
 
 export type EventTimezone = 'Europe/Dublin' | 'Europe/London';

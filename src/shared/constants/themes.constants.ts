@@ -20,7 +20,8 @@ export const GIRLS_VARIANTS: readonly ThemeVariantMeta[] = [
   { id: 'dolls', themeId: 'girls', label: 'Dolls & Toys', description: 'Tea party dolls, teddy & cupcakes', assetPath: '/illustrations/girls-dolls.svg' },
   { id: 'animals', themeId: 'girls', label: 'Woodland Animals', description: 'Cute bunny, kitten & forest cake', assetPath: '/illustrations/girls-animals.svg' },
   { id: 'cartoon', themeId: 'girls', label: 'Dreamy Rainbow', description: 'Pastel rainbow, clouds & magic wand', assetPath: '/illustrations/girls-cartoon.svg' },
-  { id: 'flowers', themeId: 'girls', label: 'Blossom Garden', description: 'Spring flowers, wreath & butterflies', assetPath: '/illustrations/girls-flowers.svg' }
+  { id: 'flowers', themeId: 'girls', label: 'Blossom Garden', description: 'Spring flowers, wreath & butterflies', assetPath: '/illustrations/girls-flowers.svg' },
+  { id: 'unicorn', themeId: 'girls', label: 'Magical Unicorn', description: 'Starry pastel unicorn & rainbow mane', assetPath: '/illustrations/girls-unicorn.svg' }
 ];
 
 export const ALL_THEME_VARIANTS: readonly ThemeVariantMeta[] = [

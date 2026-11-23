@@ -92,11 +92,12 @@
 4. **`hero` (Super Hero Adventure)**：披着活力红黄斗篷、佩戴星星面具的原创漫画风小英雄飞跃城市剪影（零商业 IP 元素）。
 5. **`blocks` (Creative Building Blocks)**：由蓝、黄、红、绿立体拼插积木搭建的生日城堡与数字气球（无任何商标字样）。
 
-### 3.2 Girls 主题下的 4 款插图变体
+### 3.2 Girls 主题下的 5 款插图变体
 1. **`dolls` (Fairytale Dolls & Toys)**：温馨茶话会场景，可爱的布偶娃娃、泰迪熊、木马玩具与旋转音乐盒。
 2. **`animals` (Woodland Cute Animals)**：戴着花环的小兔子、小鹿与小狐狸围坐在森林生日蛋糕旁。
 3. **`cartoon` (Dreamy Rainbow & Stars)**：微笑的柔和粉紫彩虹云朵、闪烁流星、魔法棒与飘浮的派对气球。
 4. **`flowers` (Spring Blossom Garden)**：盛开的樱花、郁金香、雏菊花环与翩翩起舞的彩蝶，环绕寿星年龄徽章。
+5. **`unicorn` (Magical Unicorn)**：金色独角、粉紫彩虹鬃毛与星光云朵环绕的梦幻小独角兽。
 
 ---
 
