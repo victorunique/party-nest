@@ -6,6 +6,10 @@ import type {
   RsvpStatus,
   SiblingApprovalStatus
 } from '../../shared/types/rsvp.types';
+import {
+  extractCustomIllustrationUrl,
+  validateCustomImageDataUrl
+} from './image-upload.engine';
 
 export type ValidationResult<T> =
   | { readonly ok: true; readonly value: T }
@@ -157,6 +161,20 @@ export function validateAdminRsvpUpsert(
   };
 }
 
+function validateThemeAndCustomImage(dto: CreateEventDto, errors: Record<string, string>): void {
+  if (!isValidVariantForTheme(dto.themeId, dto.themeVariant)) {
+    errors.themeVariant = 'Selected illustration variant does not belong to the chosen theme.';
+    return;
+  }
+  const customImgUrl = extractCustomIllustrationUrl(dto.themeConfigJson);
+  if (dto.themeVariant === 'custom' && !customImgUrl) {
+    errors.themeVariant = 'Please upload a custom image or select a preset illustration.';
+  } else if (customImgUrl) {
+    const check = validateCustomImageDataUrl(customImgUrl);
+    if (!check.ok) errors.themeVariant = check.error;
+  }
+}
+
 function validateEventIdentityFields(dto: CreateEventDto, errors: Record<string, string>): void {
   if (!isValidTextLen(String(dto.title ?? '').trim(), 1, 100)) {
     errors.title = 'Event title is required (1-100 chars).';
@@ -167,9 +185,7 @@ function validateEventIdentityFields(dto: CreateEventDto, errors: Record<string,
   if (!Number.isInteger(dto.turningAge) || dto.turningAge < 1 || dto.turningAge > 18) {
     errors.turningAge = 'Turning age must be between 1 and 18.';
   }
-  if (!isValidVariantForTheme(dto.themeId, dto.themeVariant)) {
-    errors.themeVariant = 'Selected illustration variant does not belong to the chosen theme.';
-  }
+  validateThemeAndCustomImage(dto, errors);
 }
 
 function validateEventTimingAndVenue(dto: CreateEventDto, errors: Record<string, string>): void {

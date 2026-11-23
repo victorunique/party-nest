@@ -2,7 +2,7 @@ export type ThemeId = 'boys' | 'girls';
 
 export type BoysVariant = 'dino' | 'racing' | 'aviation' | 'hero' | 'blocks';
 export type GirlsVariant = 'dolls' | 'animals' | 'cartoon' | 'flowers';
-export type ThemeVariant = BoysVariant | GirlsVariant;
+export type ThemeVariant = BoysVariant | GirlsVariant | 'custom';
 
 export type EventTimezone = 'Europe/Dublin' | 'Europe/London';
 
@@ -76,6 +76,7 @@ export interface CreateEventDto {
   readonly turningAge: number;
   readonly themeId: ThemeId;
   readonly themeVariant: ThemeVariant;
+  readonly themeConfigJson?: string;
   readonly timezone?: EventTimezone;
   readonly partyStartAt: string;
   readonly partyEndAt: string;
@@ -108,6 +109,7 @@ export interface PublicEventView {
   readonly turningAge: number;
   readonly themeId: ThemeId;
   readonly themeVariant: ThemeVariant;
+  readonly customIllustrationUrl: string | null;
   readonly timezone: EventTimezone;
   readonly partyStartAt: string;
   readonly partyEndAt: string;

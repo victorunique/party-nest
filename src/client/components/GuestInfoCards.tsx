@@ -17,7 +17,7 @@ export function GuestImportantBanner({ note }: { readonly note: string | null })
 export function GuestHeroCard({ event }: { readonly event: PublicEventView }): React.ReactElement {
   return (
     <header className="rounded-3xl border border-[var(--theme-border)] bg-white p-6 text-center shadow-sm">
-      <ThemeIllustration variant={event.themeVariant} />
+      <ThemeIllustration variant={event.themeVariant} customIllustrationUrl={event.customIllustrationUrl} />
       <p className="mt-3 text-xs font-extrabold uppercase tracking-widest text-[var(--theme-primary)]">{EN_GB_COPY.youAreInvited}</p>
       <h1 className="mt-1 text-3xl font-extrabold text-[var(--theme-text-primary)]">{event.childName} is turning {event.turningAge}!</h1>
       <p className="mt-1 text-base font-medium text-[var(--theme-text-secondary)]">{event.title}</p>

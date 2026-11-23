@@ -233,9 +233,10 @@ sequenceDiagram
 | **Boys Preset** | 主色：活力宝蓝 `#175CD3`<br>背景色：云朵浅蓝 `#F0F7FF`<br>点缀色：暖阳黄 `#FDB022`<br>文字色：深海石板 `#0F172A` | 1. `dino` (恐龙探险)<br>2. `racing` (疾速赛车)<br>3. `aviation` (蓝天飞机)<br>4. `hero` (原创超级英雄冒险)<br>5. `blocks` (创意拼插积木) | 明快、充满活力、清晰的卡片几何边界 |
 | **Girls Preset** | 主色：甜美玫瑰粉 `#E86BA4`<br>背景色：樱花浅粉 `#FFF5F9`<br>点缀色：柔和薰衣草紫 `#A855F7`<br>文字色：深梅紫灰 `#1E1B4B` | 1. `dolls` (童话娃娃与玩具)<br>2. `animals` (森林萌宠小动物)<br>3. `cartoon` (梦幻可爱卡通与彩虹)<br>4. `flowers` (春日花园与花朵) | 温暖、柔和、圆润的卡片与星光/花瓣点缀 |
 
-- **静态资源与知识产权合规**：
-  - 所有主题插图均打包为轻量级 **原创 SVG 矢量图或高压缩比 WebP**，直接随前端静态资源部署至 Cloudflare Workers Static Assets 边缘 CDN，**无需启用 Cloudflare R2**。
-  - **版权红线**：严禁使用未经授权的商业 IP（如 Disney、Marvel Superman、LEGO 官方 Logo 等），全部采用原创扁平插画或具有明确商用开源授权的通用玩具/动物/交通工具元素。
+- **静态资源、自定义图片上传与知识产权合规**：
+  - 9 款预设插图均采用高精致度绘本矢量插画（`public/illustrations/*.svg`），在 Admin 主题选择器中以 16:9 缩略图直观预览，随 Cloudflare Workers Static Assets 边缘 CDN 零成本分发。
+  - **支持自定义图片上传 (Custom Image Upload)**：在 Illustration Preset 选择器的**第一个位置**提供自定义图片上传卡片，支持 **PNG、JPG、WebP、SVG** 格式，前端明确提示推荐尺寸（`1200×675px`，16:9 横图）及最大文件大小限制（**不超过 5 MB**）；上传时前端自动安全缩放压缩（SVG 实施防 `<script>` 注入校验），保存至活动 `theme_config_json` 中并在 Guest 邀请页无缝展示。
+  - **版权红线**：所有预设插画均为原创绘本风，严禁使用未经授权的商业 IP。
   - **可读性保障**：插图与纹理仅作页眉 Hero 与卡片边缘装饰，正文与表单区域必须保持纯色或极高不透明度底色，确保文字对比度符合 **WCAG 2.2 AA 标准（正文对比度 ≥ 4.5:1）**。
 
 ### FR-06 | 二维码生成与印刷级导出

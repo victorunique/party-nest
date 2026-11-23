@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <linearGradient id="bg-dino" x1="0" y1="0" x2="640" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E0F2FE"/>
+      <stop offset="100%" stop-color="#F0FDF4"/>
+    </linearGradient>
+    <linearGradient id="dino-body" x1="200" y1="120" x2="360" y2="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="stego-body" x1="380" y1="170" x2="540" y2="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+    <linearGradient id="hat-grad" x1="240" y1="50" x2="300" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FBBF24"/>
+      <stop offset="100%" stop-color="#F97316"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" rx="28" fill="url(#bg-dino)"/>
+  <!-- Soft clouds & hills -->
+  <circle cx="110" cy="74" r="28" fill="#FFFFFF" opacity="0.9"/>
+  <circle cx="142" cy="70" r="34" fill="#FFFFFF" opacity="0.9"/>
+  <circle cx="176" cy="78" r="24" fill="#FFFFFF" opacity="0.9"/>
+  <circle cx="515" cy="64" r="24" fill="#FFFFFF" opacity="0.9"/>
+  <circle cx="545" cy="60" r="30" fill="#FFFFFF" opacity="0.9"/>
+  <circle cx="574" cy="68" r="20" fill="#FFFFFF" opacity="0.9"/>
+  <path d="M0 295 Q160 250 320 285 T640 278 L640 360 L0 360 Z" fill="#BBF7D0"/>
+  <path d="M0 315 Q200 282 400 308 T640 302 L640 360 L0 360 Z" fill="#86EFAC"/>
+  <!-- Festive bunting -->
+  <path d="M0 34 Q160 82 320 46 T640 38" stroke="#64748B" stroke-width="2.5" stroke-dasharray="4 4"/>
+  <polygon points="56,50 86,58 66,84" fill="#3B82F6"/>
+  <polygon points="116,60 148,62 130,90" fill="#F59E0B"/>
+  <polygon points="178,61 210,58 196,88" fill="#10B981"/>
+  <polygon points="430,44 462,48 444,76" fill="#EF4444"/>
+  <polygon points="492,48 524,46 508,76" fill="#8B5CF6"/>
+  <polygon points="554,44 584,40 572,68" fill="#F59E0B"/>
+  <!-- Floating balloons -->
+  <path d="M98 188 Q90 220 104 252" stroke="#94A3B8" stroke-width="2" fill="none"/>
+  <ellipse cx="98" cy="154" rx="26" ry="33" fill="#3B82F6"/>
+  <ellipse cx="89" cy="142" rx="6" ry="11" fill="#93C5FD" opacity="0.7" transform="rotate(-18 89 142)"/>
+  <path d="M558 182 Q566 218 552 252" stroke="#94A3B8" stroke-width="2" fill="none"/>
+  <ellipse cx="558" cy="148" rx="25" ry="32" fill="#F59E0B"/>
+  <ellipse cx="549" cy="136" rx="5" ry="10" fill="#FDE68A" opacity="0.8" transform="rotate(-18 549 136)"/>
+  <!-- Friendly Baby T-Rex -->
+  <path d="M160 278 C126 266 116 238 148 232 C170 228 196 244 212 240" fill="url(#dino-body)"/>
+  <path d="M196 286 C188 228 214 148 256 122 C288 102 336 116 340 150 C342 170 326 184 304 188 C320 212 318 262 302 288 Z" fill="url(#dino-body)"/>
+  <!-- T-Rex belly -->
+  <path d="M276 196 C298 206 306 248 294 282 L252 282 C248 248 258 208 276 196 Z" fill="#A7F3D0"/>
+  <!-- T-Rex spots & spikes -->
+  <polygon points="212,158 194,168 208,180" fill="#FBBF24"/>
+  <polygon points="200,192 182,202 196,214" fill="#FBBF24"/>
+  <polygon points="192,226 176,236 192,246" fill="#FBBF24"/>
+  <circle cx="294" cy="144" r="10" fill="#FFFFFF"/>
+  <circle cx="297" cy="144" r="5.5" fill="#0F172A"/>
+  <circle cx="299" cy="142" r="2" fill="#FFFFFF"/>
+  <ellipse cx="282" cy="160" rx="8" ry="4.5" fill="#FDA4AF" opacity="0.7"/>
+  <path d="M294 166 Q312 174 328 164" stroke="#064E3B" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- T-Rex arms & legs -->
+  <path d="M296 218 Q322 214 326 226" stroke="#059669" stroke-width="11" stroke-linecap="round"/>
+  <rect x="214" y="274" width="26" height="36" rx="12" fill="#059669"/>
+  <rect x="266" y="274" width="26" height="36" rx="12" fill="#047857"/>
+  <!-- Party Hat on T-Rex -->
+  <polygon points="262,122 286,52 316,118" fill="url(#hat-grad)"/>
+  <path d="M271 96 L305 94" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity="0.85"/>
+  <path d="M279 74 L297 73" stroke="#3B82F6" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="286" cy="50" r="10" fill="#EF4444"/>
+  <!-- Cute Blue Stegosaurus -->
+  <polygon points="416,192 432,168 446,192" fill="#F59E0B"/>
+  <polygon points="444,186 462,160 478,188" fill="#EF4444"/>
+  <polygon points="474,194 492,172 504,200" fill="#F59E0B"/>
+  <path d="M388 268 C394 214 434 186 476 196 C512 204 532 238 548 258 C524 274 494 282 464 282 L404 282 Z" fill="url(#stego-body)"/>
+  <circle cx="388" cy="242" r="24" fill="url(#stego-body)"/>
+  <circle cx="380" cy="238" r="6" fill="#FFFFFF"/>
+  <circle cx="379" cy="238" r="3" fill="#0F172A"/>
+  <path d="M372 250 Q380 256 388 250" stroke="#0C4A6E" stroke-width="2.5" stroke-linecap="round"/>
+  <rect x="414" y="274" width="20" height="32" rx="9" fill="#0284C7"/>
+  <rect x="470" y="274" width="20" height="32" rx="9" fill="#0369A1"/>
+  <!-- Birthday Cake between them -->
+  <rect x="330" y="266" width="54" height="36" rx="8" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+  <path d="M330 278 Q340 288 350 278 Q360 288 370 278 Q377 286 384 278 L384 266 L330 266 Z" fill="#EC4899"/>
+  <rect x="354" y="246" width="6" height="20" rx="2" fill="#3B82F6"/>
+  <path d="M357 232 C363 238 362 246 357 246 C352 246 351 238 357 232 Z" fill="#FBBF24"/>
+  <!-- Confetti sparkles -->
+  <circle cx="220" cy="96" r="5" fill="#EC4899"/>
+  <circle cx="370" cy="112" r="6" fill="#3B82F6"/>
+  <rect x="424" y="106" width="10" height="10" rx="2" fill="#10B981" transform="rotate(24 424 106)"/>
+  <rect x="164" y="128" width="10" height="10" rx="2" fill="#F59E0B" transform="rotate(-18 164 128)"/>
+</svg>

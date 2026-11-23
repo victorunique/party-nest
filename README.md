@@ -33,7 +33,8 @@ It enables a single host (Admin) to manage multiple birthday party events across
 Organising a child's birthday party often involves handing out printed A6 invitation cards and then spending days tracking replies, sibling requests, and drop-off/collection questions over WhatsApp. **Party Nest** streamlines this entire lifecycle while running within Cloudflare's Free Plan limits:
 
 - **Single Admin + Multi-Event D1 Isolation**: Protected by a salted SHA-256 Passcode and `HttpOnly` session cookies. Every birthday party gets its own internal UUID and a cryptographically random 128-bit+ `public_token`.
-- **Boys & Girls Visual Presets + 9 Original SVG Illustrations**:
+- **Boys & Girls Visual Presets + 9 Illustrated Artworks + Custom Image Upload**:
+  - **Custom Upload (First Slot)**: Upload your own party header image in **PNG, JPG, WebP, or SVG** format (recommended `1200×675px`, 16:9 aspect ratio, max **5 MB**), with client-side smart compression and SVG XSS sanitization.
   - **Boys Style (`#175CD3`)**: *Dino Adventure*, *Grand Prix Racing*, *Sky Aviation*, *Super Hero*, *Building Blocks*.
   - **Girls Style (`#E86BA4` / `#C83E7B`)**: *Dolls & Toys*, *Woodland Animals*, *Dreamy Rainbow*, *Blossom Garden*.
 - **Multi-Child & Multi-Sibling Name Collection**: Invited parents can dynamically add **1 or more invited children's first names** (e.g. twins) and **0 or more accompanying siblings' first names** according to the party's sibling policy (`Invited Children Only`, `Siblings Welcome`, or `Siblings Subject to Approval`).

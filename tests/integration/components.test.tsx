@@ -19,6 +19,7 @@ const SAMPLE_PUBLIC_EVENT: PublicEventView = {
   turningAge: 6,
   themeId: 'boys',
   themeVariant: 'dino',
+  customIllustrationUrl: null,
   timezone: 'Europe/Dublin',
   partyStartAt: '2027-03-14T14:00:00.000Z',
   partyEndAt: '2027-03-14T16:00:00.000Z',
@@ -485,5 +486,49 @@ describe('React Component Integration Tests', () => {
     unmount();
     expect(mockRemove).toHaveBeenCalledWith('widget-1');
     delete window.turnstile;
+  });
+
+  it('AdminEventEditorForm supports uploading a custom SVG/PNG illustration in the first slot and validates size/type', async () => {
+    const onSave = vi.fn().mockResolvedValue(undefined);
+    render(
+      <AdminEventEditorForm
+        initialDto={getDefaultCreateEventDto()}
+        isSaving={false}
+        onSave={onSave}
+      />
+    );
+
+    expect(screen.getByTestId('variant-card-custom')).toHaveTextContent(
+      'PNG, JPG, WebP, SVG · Recommended 1200×675px (16:9) · Max 5 MB'
+    );
+
+    const fileInput = screen.getByTestId('custom-illustration-input') as HTMLInputElement;
+
+    // 1. Reject unsupported file type
+    const pdfFile = new File(['%PDF'], 'invite.pdf', { type: 'application/pdf' });
+    fireEvent.change(fileInput, { target: { files: [pdfFile] } });
+    await waitFor(() =>
+      expect(screen.getByRole('alert')).toHaveTextContent('Unsupported format')
+    );
+
+    // 2. Accept valid custom SVG upload
+    const svgFile = new File(
+      ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="blue"/></svg>'],
+      'custom-party.svg',
+      { type: 'image/svg+xml' }
+    );
+    fireEvent.change(fileInput, { target: { files: [svgFile] } });
+
+    await waitFor(() =>
+      expect(screen.getByAltText('Custom uploaded preview')).toBeInTheDocument()
+    );
+
+    fireEvent.click(screen.getByTestId('save-event-btn'));
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(onSave.mock.calls[0]?.[0]).toEqual(
+      expect.objectContaining({
+        themeVariant: 'custom'
+      })
+    );
   });
 });

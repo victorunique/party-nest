@@ -3,21 +3,16 @@ import {
   calculateEffectiveDeadlineUtc,
   formatEnGbDateTime
 } from '../../core/deadline/deadline.engine';
-import {
-  BOYS_VARIANTS,
-  GIRLS_VARIANTS,
-  getDefaultVariant
-} from '../../shared/constants/themes.constants';
+import { extractCustomIllustrationUrl } from '../../core/validation/image-upload.engine';
 import type {
   CreateEventDto,
   EventStatus,
   EventTimezone,
-  SiblingPolicy,
-  ThemeId,
-  ThemeVariant
+  SiblingPolicy
 } from '../../shared/types/event.types';
 import { ThemeIllustration } from '../themes/ThemeIllustration';
 import { ScheduleTimingSection, VenueLinksAndNotesSection } from './AdminEventExtraFields';
+import { ThemePickerSection } from './ThemePickerSection';
 
 const DEFAULT_CREATE_EVENT_DTO: CreateEventDto = {
   title: "Leo's 6th Birthday Party",
@@ -51,46 +46,6 @@ const DEFAULT_CREATE_EVENT_DTO: CreateEventDto = {
 
 export function getDefaultCreateEventDto(): CreateEventDto {
   return { ...DEFAULT_CREATE_EVENT_DTO };
-}
-
-function ThemeModeButtons(props: {
-  readonly themeId: ThemeId;
-  readonly onChangeTheme: (id: ThemeId, variant: ThemeVariant) => void;
-}): React.ReactElement {
-  const boysCls = props.themeId === 'boys' ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-300 bg-white text-slate-800';
-  const girlsCls = props.themeId === 'girls' ? 'border-pink-600 bg-pink-600 text-white' : 'border-slate-300 bg-white text-slate-800';
-  return (
-    <div className="grid grid-cols-2 gap-3">
-      <button type="button" data-testid="theme-btn-boys" onClick={() => props.onChangeTheme('boys', getDefaultVariant('boys'))} className={`rounded-xl border-2 px-4 py-2.5 text-sm font-bold ${boysCls}`}>Boys Style (Blue)</button>
-      <button type="button" data-testid="theme-btn-girls" onClick={() => props.onChangeTheme('girls', getDefaultVariant('girls'))} className={`rounded-xl border-2 px-4 py-2.5 text-sm font-bold ${girlsCls}`}>Girls Style (Pink)</button>
-    </div>
-  );
-}
-
-function ThemePickerSection(props: {
-  readonly themeId: ThemeId;
-  readonly themeVariant: ThemeVariant;
-  readonly onChangeTheme: (id: ThemeId, variant: ThemeVariant) => void;
-}): React.ReactElement {
-  const variants = props.themeId === 'boys' ? BOYS_VARIANTS : GIRLS_VARIANTS;
-  return (
-    <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
-      <p className="text-xs font-bold uppercase tracking-wider text-slate-600">Party Theme & Illustration Preset</p>
-      <ThemeModeButtons themeId={props.themeId} onChangeTheme={props.onChangeTheme} />
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-        {variants.map((v) => (
-          <button
-            key={v.id} type="button" data-testid={`variant-btn-${v.id}`}
-            onClick={() => props.onChangeTheme(props.themeId, v.id)}
-            className={`rounded-xl border p-2.5 text-left ${props.themeVariant === v.id ? 'border-slate-900 bg-white ring-2 ring-slate-900/10' : 'border-slate-200 bg-white/70'}`}
-          >
-            <p className="text-xs font-extrabold text-slate-900">{v.label}</p>
-            <p className="text-[11px] text-slate-500">{v.description}</p>
-          </button>
-        ))}
-      </div>
-    </div>
-  );
 }
 
 const OFFSET_PRESETS = [
@@ -283,7 +238,7 @@ function LiveMobileGuestPreview({ form }: { readonly form: CreateEventDto }): Re
     <div data-theme={form.themeId} style={{ background: 'var(--theme-bg-gradient)' }} className="rounded-3xl border-4 border-slate-800 p-4 shadow-lg">
       <p className="mb-2 text-center text-xs font-bold uppercase text-slate-500">Live Mobile Guest Preview</p>
       <div className="rounded-2xl bg-white p-4 text-center shadow-sm">
-        <ThemeIllustration variant={form.themeVariant} />
+        <ThemeIllustration variant={form.themeVariant} customIllustrationUrl={extractCustomIllustrationUrl(form.themeConfigJson)} />
         <p className="mt-2 text-xs font-extrabold uppercase text-[var(--theme-primary)]">You're Invited!</p>
         <h3 className="text-xl font-extrabold text-slate-900">{form.childName} is turning {form.turningAge}!</h3>
         <p className="text-xs text-slate-600">{form.title}</p>
@@ -311,7 +266,7 @@ export function AdminEventEditorForm(props: AdminEventEditorFormProps): React.Re
         <TitleAndStatusRow form={form} update={update} />
         <ChildAndTimezoneRow form={form} update={update} />
         <ScheduleTimingSection form={form} update={update} onBatchUpdate={batchUpdate} />
-        <ThemePickerSection themeId={form.themeId} themeVariant={form.themeVariant} onChangeTheme={(tId, tVar) => batchUpdate({ themeId: tId, themeVariant: tVar })} />
+        <ThemePickerSection themeId={form.themeId} themeVariant={form.themeVariant} themeConfigJson={form.themeConfigJson} onBatchUpdate={batchUpdate} />
         <VenueAddressRow form={form} update={update} />
         <VenueLinksAndNotesSection form={form} update={update} />
         <PolicyAndWhatsappRow form={form} update={update} />

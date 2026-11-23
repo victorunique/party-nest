@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <linearGradient id="bg-dolls" x1="0" y1="0" x2="640" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FCE7F3"/>
+      <stop offset="100%" stop-color="#FAF5FF"/>
+    </linearGradient>
+    <linearGradient id="bear-fur" x1="170" y1="120" x2="290" y2="290" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" rx="28" fill="url(#bg-dolls)"/>
+  <!-- Bunting -->
+  <path d="M0 36 Q160 76 320 44 T640 38" stroke="#F472B6" stroke-width="2.5" stroke-dasharray="4 4"/>
+  <polygon points="62,48 92,54 74,80" fill="#EC4899"/>
+  <polygon points="122,56 154,58 136,84" fill="#A855F7"/>
+  <polygon points="486,44 518,48 500,74" fill="#FBBF24"/>
+  <polygon points="548,42 580,38 566,66" fill="#EC4899"/>
+  <!-- Tea Party Table -->
+  <ellipse cx="320" cy="306" rx="236" ry="34" fill="#FBCFE8"/>
+  <ellipse cx="320" cy="296" rx="220" ry="26" fill="#FFFFFF" stroke="#F9A8D4" stroke-width="3"/>
+  <!-- Cute Plush Teddy Bear -->
+  <circle cx="192" cy="140" r="20" fill="#D97706"/>
+  <circle cx="192" cy="140" r="10" fill="#FDE68A"/>
+  <circle cx="268" cy="140" r="20" fill="#D97706"/>
+  <circle cx="268" cy="140" r="10" fill="#FDE68A"/>
+  <ellipse cx="230" cy="248" rx="54" ry="52" fill="url(#bear-fur)"/>
+  <ellipse cx="230" cy="252" rx="30" ry="30" fill="#FEF3C7"/>
+  <circle cx="230" cy="176" r="46" fill="url(#bear-fur)"/>
+  <ellipse cx="230" cy="188" rx="20" ry="15" fill="#FEF3C7"/>
+  <ellipse cx="230" cy="182" rx="8" ry="5.5" fill="#78350F"/>
+  <circle cx="212" cy="168" r="5" fill="#1E1B4B"/>
+  <circle cx="248" cy="168" r="5" fill="#1E1B4B"/>
+  <ellipse cx="200" cy="180" rx="7" ry="4" fill="#F472B6" opacity="0.6"/>
+  <ellipse cx="260" cy="180" rx="7" ry="4" fill="#F472B6" opacity="0.6"/>
+  <!-- Party Crown on Bear -->
+  <polygon points="210,136 218,108 230,126 242,108 250,136" fill="#FACC15" stroke="#F59E0B" stroke-width="2"/>
+  <!-- Pink Bow Tie -->
+  <polygon points="230,218 212,208 212,228" fill="#EC4899"/>
+  <polygon points="230,218 248,208 248,228" fill="#EC4899"/>
+  <circle cx="230" cy="218" r="6" fill="#DB2777"/>
+  <!-- Charming Storybook Doll on Right -->
+  <circle cx="424" cy="164" r="42" fill="#92400E"/>
+  <circle cx="384" cy="168" r="18" fill="#92400E"/>
+  <circle cx="464" cy="168" r="18" fill="#92400E"/>
+  <circle cx="424" cy="170" r="32" fill="#FDE68A"/>
+  <path d="M394 162 C406 144 442 144 454 162 C440 152 408 152 394 162 Z" fill="#92400E"/>
+  <circle cx="412" cy="170" r="4.5" fill="#1E1B4B"/>
+  <circle cx="436" cy="170" r="4.5" fill="#1E1B4B"/>
+  <path d="M416 184 Q424 191 432 184" stroke="#DB2777" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M396 202 L452 202 L470 288 L378 288 Z" fill="#EC4899"/>
+  <path d="M396 202 L452 202 L458 228 L390 228 Z" fill="#F472B6"/>
+  <!-- Cupcake & Teapot Center -->
+  <path d="M304 268 L340 268 L334 294 L310 294 Z" fill="#F59E0B"/>
+  <path d="M298 268 C298 246 346 246 346 268 Z" fill="#F472B6"/>
+  <circle cx="322" cy="246" r="7" fill="#EF4444"/>
+  <!-- Floating Pink & Purple Balloons -->
+  <ellipse cx="102" cy="134" rx="24" ry="31" fill="#F472B6"/>
+  <line x1="102" y1="165" x2="102" y2="232" stroke="#F9A8D4" stroke-width="2"/>
+  <ellipse cx="538" cy="128" rx="24" ry="31" fill="#A855F7"/>
+  <line x1="538" y1="159" x2="538" y2="228" stroke="#D8B4FE" stroke-width="2"/>
+</svg>

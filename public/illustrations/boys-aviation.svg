@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <linearGradient id="bg-sky" x1="0" y1="0" x2="0" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#BAE6FD"/>
+      <stop offset="100%" stop-color="#F0F9FF"/>
+    </linearGradient>
+    <linearGradient id="plane-blue" x1="200" y1="120" x2="460" y2="230" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#1E40AF"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" rx="28" fill="url(#bg-sky)"/>
+  <!-- Sun -->
+  <circle cx="546" cy="76" r="36" fill="#FDE047"/>
+  <circle cx="546" cy="76" r="48" fill="#FEF08A" opacity="0.4"/>
+  <!-- Fluffy Clouds -->
+  <g fill="#FFFFFF">
+    <circle cx="110" cy="282" r="34"/><circle cx="152" cy="274" r="44"/><circle cx="198" cy="284" r="32"/>
+    <circle cx="446" cy="290" r="36"/><circle cx="494" cy="280" r="48"/><circle cx="546" cy="292" r="34"/>
+    <circle cx="290" cy="72" r="22"/><circle cx="318" cy="68" r="28"/><circle cx="348" cy="74" r="20"/>
+  </g>
+  <!-- Hot Air Balloon Left -->
+  <path d="M84 148 C84 114 134 114 134 148 C134 174 118 192 109 198 C100 192 84 174 84 148 Z" fill="#EF4444"/>
+  <path d="M98 122 C104 145 104 174 109 198 C114 174 114 145 120 122 Z" fill="#FBBF24"/>
+  <rect x="101" y="206" width="16" height="12" rx="3" fill="#B45309"/>
+  <line x1="104" y1="196" x2="104" y2="206" stroke="#78350F" stroke-width="2"/>
+  <line x1="114" y1="196" x2="114" y2="206" stroke="#78350F" stroke-width="2"/>
+  <!-- Hot Air Balloon Right -->
+  <path d="M510 176 C510 150 548 150 548 176 C548 196 536 210 529 214 C522 210 510 196 510 176 Z" fill="#10B981"/>
+  <path d="M521 157 C525 174 525 196 529 214 C533 196 533 174 537 157 Z" fill="#FDE047"/>
+  <rect x="523" y="220" width="12" height="9" rx="2" fill="#B45309"/>
+  <!-- Flight trail -->
+  <path d="M52 210 Q130 230 196 198" stroke="#FFFFFF" stroke-width="6" stroke-dasharray="12 10" stroke-linecap="round"/>
+  <!-- Biplane -->
+  <path d="M190 192 L222 152 L248 152 L244 192 Z" fill="#EF4444"/>
+  <path d="M214 188 C260 166 362 158 432 174 C446 177 456 188 456 202 C456 216 444 226 424 228 C356 234 268 224 214 206 Z" fill="url(#plane-blue)"/>
+  <!-- Cockpit & Pilot -->
+  <circle cx="318" cy="170" r="16" fill="#FDE68A"/>
+  <path d="M302 168 C304 152 332 152 334 168 Z" fill="#92400E"/>
+  <rect x="318" y="162" width="14" height="8" rx="4" fill="#38BDF8"/>
+  <!-- Upper & Lower Wings -->
+  <rect x="292" y="132" width="132" height="18" rx="9" fill="#FBBF24"/>
+  <rect x="304" y="206" width="114" height="16" rx="8" fill="#F59E0B"/>
+  <line x1="324" y1="150" x2="324" y2="206" stroke="#1E3A8A" stroke-width="4"/>
+  <line x1="392" y1="150" x2="392" y2="206" stroke="#1E3A8A" stroke-width="4"/>
+  <!-- Propeller -->
+  <ellipse cx="464" cy="200" rx="8" ry="38" fill="#E2E8F0" opacity="0.8"/>
+  <circle cx="460" cy="200" r="10" fill="#EF4444"/>
+  <!-- Landing gear -->
+  <line x1="362" y1="222" x2="372" y2="250" stroke="#1E293B" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="374" cy="252" r="13" fill="#0F172A"/>
+  <circle cx="374" cy="252" r="5" fill="#CBD5E1"/>
+</svg>

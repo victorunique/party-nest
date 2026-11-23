@@ -33,6 +33,7 @@ test.describe('Party Nest v4.0 GA - Full Browser E2E Suite', () => {
     await page.getByLabel('Food & Drinks (optional)').fill('Pizza and fresh fruit provided.');
     await page.getByLabel('Important Information (optional)').fill('Please wear grip socks.');
     await page.getByTestId('theme-btn-boys').click();
+    await expect(page.getByTestId('variant-card-custom')).toContainText('Max 5 MB');
     await page.getByTestId('variant-btn-dino').click();
     await page.getByTestId('offset-btn-1440').click();
     await expect(page.getByTestId('effective-deadline-preview')).toContainText(

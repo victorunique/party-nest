@@ -1,6 +1,7 @@
 import { generateEventIcs } from '../../core/calendar/calendar.engine';
 import { evaluateDeadline } from '../../core/deadline/deadline.engine';
 import { calculateEventStats } from '../../core/stats/stats.engine';
+import { extractCustomIllustrationUrl } from '../../core/validation/image-upload.engine';
 import { validatePublicRsvpSubmission } from '../../core/validation/validation.engine';
 import type {
   DeadlineEvaluationResult,
@@ -29,7 +30,9 @@ function toPublicEventView(
 ): PublicEventView {
   return {
     title: e.title, childName: e.childName, turningAge: e.turningAge,
-    themeId: e.themeId, themeVariant: e.themeVariant, timezone: e.timezone,
+    themeId: e.themeId, themeVariant: e.themeVariant,
+    customIllustrationUrl: extractCustomIllustrationUrl(e.themeConfigJson),
+    timezone: e.timezone,
     partyStartAt: e.partyStartAt, partyEndAt: e.partyEndAt,
     dropoffAt: e.dropoffAt, collectionAt: e.collectionAt,
     scheduleNote: e.scheduleNote, venueName: e.venueName, venueAddress: e.venueAddress,

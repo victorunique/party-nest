@@ -13,6 +13,7 @@ const SANDBOX_BASE_EVENT: Omit<PublicEventView, 'themeId' | 'themeVariant' | 'si
   title: "Leo's 6th Birthday Adventure",
   childName: 'Leo',
   turningAge: 6,
+  customIllustrationUrl: null,
   timezone: 'Europe/Dublin',
   partyStartAt: '2027-03-14T14:00:00.000Z',
   partyEndAt: '2027-03-14T16:00:00.000Z',

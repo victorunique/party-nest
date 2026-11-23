@@ -50,6 +50,7 @@ interface EventRow {
 const CREATE_EVENT_DEFAULTS: Required<
   Pick<
     CreateEventDto,
+    | 'themeConfigJson'
     | 'timezone'
     | 'scheduleNote'
     | 'mapUrl'
@@ -66,6 +67,7 @@ const CREATE_EVENT_DEFAULTS: Required<
     | 'importantUpdateNote'
   >
 > = {
+  themeConfigJson: '{}',
   timezone: 'Europe/Dublin',
   scheduleNote: null,
   mapUrl: null,
@@ -154,15 +156,15 @@ export async function getEventByPublicToken(
 
 const INSERT_EVENT_SQL = `
   INSERT INTO events (
-    id, public_token, title, child_name, turning_age, theme_id, theme_variant,
+    id, public_token, title, child_name, turning_age, theme_id, theme_variant, theme_config_json,
     timezone, party_start_at, party_end_at, dropoff_at, collection_at, schedule_note,
     venue_name, venue_address, map_url, waiver_url, sibling_policy, max_siblings_per_rsvp,
     rsvp_offset_minutes, rsvp_manual_closed, max_children, expected_invites,
     food_info, important_info, whatsapp_number, show_whatsapp, status,
     important_update_note, created_at, updated_at
   ) VALUES (
-    ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13,
-    ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, ?22, ?23, ?24, ?25, ?26, ?27, ?28, ?29, ?30, ?31
+    ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14,
+    ?15, ?16, ?17, ?18, ?19, ?20, ?21, ?22, ?23, ?24, ?25, ?26, ?27, ?28, ?29, ?30, ?31, ?32
   )
 `;
 
@@ -190,7 +192,7 @@ function normalizeCreateDto(dto: CreateEventDto): Required<CreateEventDto> {
 
 function toEventColumnParams(n: Required<CreateEventDto>): unknown[] {
   return [
-    n.title, n.childName, n.turningAge, n.themeId, n.themeVariant,
+    n.title, n.childName, n.turningAge, n.themeId, n.themeVariant, n.themeConfigJson,
     n.timezone, n.partyStartAt, n.partyEndAt, n.dropoffAt, n.collectionAt, n.scheduleNote,
     n.venueName, n.venueAddress, n.mapUrl, n.waiverUrl, n.siblingPolicy, n.maxSiblingsPerRsvp,
     n.rsvpOffsetMinutes, n.rsvpManualClosed ? 1 : 0, n.maxChildren, n.expectedInvites,
@@ -213,13 +215,13 @@ export async function createEvent(
 
 const UPDATE_EVENT_SQL = `
   UPDATE events SET
-    title = ?2, child_name = ?3, turning_age = ?4, theme_id = ?5, theme_variant = ?6,
-    timezone = ?7, party_start_at = ?8, party_end_at = ?9, dropoff_at = ?10, collection_at = ?11,
-    schedule_note = ?12, venue_name = ?13, venue_address = ?14, map_url = ?15, waiver_url = ?16,
-    sibling_policy = ?17, max_siblings_per_rsvp = ?18, rsvp_offset_minutes = ?19,
-    rsvp_manual_closed = ?20, max_children = ?21, expected_invites = ?22,
-    food_info = ?23, important_info = ?24, whatsapp_number = ?25, show_whatsapp = ?26,
-    status = ?27, important_update_note = ?28, version = version + 1, updated_at = ?29
+    title = ?2, child_name = ?3, turning_age = ?4, theme_id = ?5, theme_variant = ?6, theme_config_json = ?7,
+    timezone = ?8, party_start_at = ?9, party_end_at = ?10, dropoff_at = ?11, collection_at = ?12,
+    schedule_note = ?13, venue_name = ?14, venue_address = ?15, map_url = ?16, waiver_url = ?17,
+    sibling_policy = ?18, max_siblings_per_rsvp = ?19, rsvp_offset_minutes = ?20,
+    rsvp_manual_closed = ?21, max_children = ?22, expected_invites = ?23,
+    food_info = ?24, important_info = ?25, whatsapp_number = ?26, show_whatsapp = ?27,
+    status = ?28, important_update_note = ?29, version = version + 1, updated_at = ?30
   WHERE id = ?1
 `;
 

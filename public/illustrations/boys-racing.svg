@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <linearGradient id="bg-race" x1="0" y1="0" x2="640" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DBEAFE"/>
+      <stop offset="100%" stop-color="#EFF6FF"/>
+    </linearGradient>
+    <linearGradient id="car-body" x1="180" y1="170" x2="480" y2="270" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" rx="28" fill="url(#bg-race)"/>
+  <!-- Track road -->
+  <path d="M0 264 L640 264 L640 360 L0 360 Z" fill="#334155"/>
+  <path d="M0 264 L640 264 L640 276 L0 276 Z" fill="#EF4444"/>
+  <path d="M40 264 L96 264 L96 276 L40 276 Z M160 264 L216 264 L216 276 L160 276 Z M280 264 L336 264 L336 276 L280 276 Z M400 264 L456 264 L456 276 L400 276 Z M520 264 L576 264 L576 276 L520 276 Z" fill="#FFFFFF"/>
+  <line x1="20" y1="318" x2="620" y2="318" stroke="#FACC15" stroke-width="6" stroke-dasharray="32 24" stroke-linecap="round"/>
+  <!-- Finish Arch -->
+  <rect x="86" y="72" width="16" height="192" rx="6" fill="#94A3B8"/>
+  <rect x="538" y="72" width="16" height="192" rx="6" fill="#94A3B8"/>
+  <rect x="78" y="54" width="484" height="38" rx="12" fill="#0F172A"/>
+  <!-- Chequered pattern on arch -->
+  <g fill="#FFFFFF">
+    <rect x="96" y="58" width="22" height="15"/><rect x="140" y="58" width="22" height="15"/><rect x="184" y="58" width="22" height="15"/><rect x="228" y="58" width="22" height="15"/><rect x="272" y="58" width="22" height="15"/><rect x="316" y="58" width="22" height="15"/><rect x="360" y="58" width="22" height="15"/><rect x="404" y="58" width="22" height="15"/><rect x="448" y="58" width="22" height="15"/><rect x="492" y="58" width="22" height="15"/>
+    <rect x="118" y="73" width="22" height="15"/><rect x="162" y="73" width="22" height="15"/><rect x="206" y="73" width="22" height="15"/><rect x="250" y="73" width="22" height="15"/><rect x="294" y="73" width="22" height="15"/><rect x="338" y="73" width="22" height="15"/><rect x="382" y="73" width="22" height="15"/><rect x="426" y="73" width="22" height="15"/><rect x="470" y="73" width="22" height="15"/><rect x="514" y="73" width="22" height="15"/>
+  </g>
+  <!-- Speed lines -->
+  <line x1="70" y1="205" x2="150" y2="205" stroke="#60A5FA" stroke-width="6" stroke-linecap="round"/>
+  <line x1="95" y1="228" x2="165" y2="228" stroke="#93C5FD" stroke-width="5" stroke-linecap="round"/>
+  <!-- Trophy -->
+  <path d="M490 170 H530 V192 C530 206 519 216 510 216 C501 216 490 206 490 192 Z" fill="#FBBF24"/>
+  <rect x="504" y="216" width="12" height="18" fill="#F59E0B"/>
+  <rect x="492" y="234" width="36" height="10" rx="4" fill="#D97706"/>
+  <!-- Racing Car -->
+  <path d="M180 248 L194 196 L278 188 L334 148 L412 152 L456 196 L484 218 L480 254 L180 254 Z" fill="url(#car-body)"/>
+  <!-- Spoiler -->
+  <path d="M174 172 L208 176 L202 198 L182 198 Z" fill="#EF4444"/>
+  <!-- Racing stripe & windshield -->
+  <path d="M294 188 L336 158 L398 160 L432 194 Z" fill="#BAE6FD"/>
+  <path d="M200 222 H472" stroke="#FACC15" stroke-width="10" stroke-linecap="round"/>
+  <!-- Driver helmet -->
+  <circle cx="352" cy="176" r="20" fill="#EF4444"/>
+  <path d="M352 168 H372 C372 178 364 184 352 184 Z" fill="#0F172A"/>
+  <!-- Wheels -->
+  <circle cx="246" cy="256" r="34" fill="#0F172A"/>
+  <circle cx="246" cy="256" r="18" fill="#E2E8F0"/>
+  <circle cx="246" cy="256" r="7" fill="#EF4444"/>
+  <circle cx="424" cy="256" r="34" fill="#0F172A"/>
+  <circle cx="424" cy="256" r="18" fill="#E2E8F0"/>
+  <circle cx="424" cy="256" r="7" fill="#EF4444"/>
+  <!-- Confetti & stars -->
+  <polygon points="240,118 245,130 258,131 248,139 251,152 240,144 229,152 232,139 222,131 235,130" fill="#FBBF24"/>
+  <polygon points="444,114 448,124 459,125 450,132 453,142 444,136 435,142 438,132 429,125 440,124" fill="#F59E0B"/>
+  <circle cx="152" cy="136" r="7" fill="#10B981"/>
+  <circle cx="320" cy="116" r="6" fill="#EC4899"/>
+</svg>

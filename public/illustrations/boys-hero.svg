@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <linearGradient id="bg-hero" x1="0" y1="0" x2="640" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E3A8A"/>
+      <stop offset="100%" stop-color="#3B82F6"/>
+    </linearGradient>
+    <radialGradient id="hero-burst" cx="50%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#FDE047" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="360" rx="28" fill="url(#bg-hero)"/>
+  <!-- Comic starburst glow -->
+  <circle cx="320" cy="166" r="150" fill="url(#hero-burst)"/>
+  <!-- City Skyline -->
+  <g fill="#172554">
+    <rect x="24" y="236" width="68" height="124" rx="4"/>
+    <rect x="104" y="206" width="84" height="154" rx="4"/>
+    <rect x="200" y="248" width="76" height="112" rx="4"/>
+    <rect x="372" y="238" width="82" height="122" rx="4"/>
+    <rect x="466" y="198" width="76" height="162" rx="4"/>
+    <rect x="554" y="228" width="64" height="132" rx="4"/>
+  </g>
+  <!-- Lit Windows -->
+  <g fill="#FDE047" opacity="0.85">
+    <rect x="42" y="256" width="12" height="16" rx="2"/><rect x="64" y="256" width="12" height="16" rx="2"/>
+    <rect x="122" y="226" width="14" height="18" rx="2"/><rect x="150" y="226" width="14" height="18" rx="2"/>
+    <rect x="122" y="258" width="14" height="18" rx="2"/><rect x="484" y="220" width="14" height="18" rx="2"/>
+    <rect x="512" y="220" width="14" height="18" rx="2"/><rect x="484" y="252" width="14" height="18" rx="2"/>
+    <rect x="572" y="248" width="12" height="16" rx="2"/>
+  </g>
+  <!-- Flowing Red Cape -->
+  <path d="M276 168 C218 190 176 236 168 274 C218 268 264 252 314 236 Z" fill="#EF4444"/>
+  <path d="M286 172 C240 198 208 232 200 264" stroke="#B91C1C" stroke-width="5" stroke-linecap="round"/>
+  <!-- Original Kid Superhero flying -->
+  <path d="M276 166 L354 134 L388 164 L322 214 Z" fill="#2563EB"/>
+  <!-- Star Emblem on chest -->
+  <polygon points="338,154 343,164 354,165 346,172 348,183 338,177 328,183 330,172 322,165 333,164" fill="#FACC15"/>
+  <!-- Arms & Boots -->
+  <path d="M352 142 L414 108" stroke="#2563EB" stroke-width="18" stroke-linecap="round"/>
+  <circle cx="420" cy="104" r="12" fill="#FDE68A"/>
+  <path d="M284 202 L244 234" stroke="#1D4ED8" stroke-width="18" stroke-linecap="round"/>
+  <path d="M244 234 L224 246" stroke="#EF4444" stroke-width="18" stroke-linecap="round"/>
+  <!-- Head & Hero Mask -->
+  <circle cx="378" cy="126" r="28" fill="#FDE68A"/>
+  <path d="M350 120 C354 96 400 94 406 118 C394 112 368 112 350 120 Z" fill="#0F172A"/>
+  <rect x="358" y="116" width="42" height="14" rx="7" fill="#EF4444"/>
+  <circle cx="372" cy="123" r="4" fill="#FFFFFF"/>
+  <circle cx="390" cy="123" r="4" fill="#FFFFFF"/>
+  <path d="M372 138 Q382 146 392 138" stroke="#92400E" stroke-width="3" stroke-linecap="round"/>
+  <!-- Twinkling Stars -->
+  <polygon points="108,74 114,88 128,90 117,100 120,114 108,106 96,114 99,100 88,90 102,88" fill="#FDE047"/>
+  <polygon points="528,84 533,96 546,98 536,106 539,118 528,111 517,118 520,106 510,98 523,96" fill="#FDE047"/>
+  <circle cx="210" cy="86" r="5" fill="#93C5FD"/>
+  <circle cx="468" cy="64" r="6" fill="#FFFFFF"/>
+</svg>
