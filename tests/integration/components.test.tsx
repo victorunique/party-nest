@@ -299,6 +299,45 @@ describe('React Component Integration Tests', () => {
     fireEvent.change(screen.getByLabelText('Timezone'), {
       target: { value: 'Europe/London' }
     });
+    fireEvent.change(screen.getByLabelText('Party Date *'), {
+      target: { value: '2027-07-10' }
+    });
+    fireEvent.change(screen.getByLabelText('Party Start Time *'), {
+      target: { value: '14:00' }
+    });
+    fireEvent.change(screen.getByLabelText('Party End Time *'), {
+      target: { value: '16:30' }
+    });
+    fireEvent.change(screen.getByLabelText('Drop-off Time *'), {
+      target: { value: '13:45' }
+    });
+    fireEvent.change(screen.getByLabelText('Collection Time *'), {
+      target: { value: '16:30' }
+    });
+    fireEvent.change(screen.getByLabelText('Schedule Note (optional)'), {
+      target: { value: 'Arrive 15 mins early' }
+    });
+    fireEvent.change(screen.getByLabelText('Map Link (optional)'), {
+      target: { value: 'https://maps.google.com/?q=London' }
+    });
+    fireEvent.change(screen.getByLabelText('Venue Waiver Link (optional)'), {
+      target: { value: 'https://venue.example.com/waiver' }
+    });
+    fireEvent.change(screen.getByLabelText('Food & Drinks (optional)'), {
+      target: { value: 'Sandwiches and birthday cake' }
+    });
+    fireEvent.change(screen.getByLabelText('Important Information (optional)'), {
+      target: { value: 'Free parking behind the hall' }
+    });
+    fireEvent.change(screen.getByLabelText('Important Update Banner (optional)'), {
+      target: { value: 'Updated entrance gate' }
+    });
+    fireEvent.change(screen.getByLabelText('Max Siblings / Family'), {
+      target: { value: '2' }
+    });
+    fireEvent.change(screen.getByLabelText('Expected Invites (optional)'), {
+      target: { value: '18' }
+    });
     fireEvent.click(screen.getByTestId('theme-btn-girls'));
     fireEvent.click(screen.getByTestId('variant-btn-flowers'));
     fireEvent.click(screen.getByTestId('offset-btn-0'));
@@ -332,7 +371,14 @@ describe('React Component Integration Tests', () => {
         title: "Mia's 8th Blossom Party",
         themeId: 'girls',
         themeVariant: 'flowers',
-        rsvpOffsetMinutes: 360
+        rsvpOffsetMinutes: 360,
+        dropoffAt: '2027-07-10T12:45:00.000Z',
+        collectionAt: '2027-07-10T15:30:00.000Z',
+        waiverUrl: 'https://venue.example.com/waiver',
+        foodInfo: 'Sandwiches and birthday cake',
+        importantInfo: 'Free parking behind the hall',
+        maxSiblingsPerRsvp: 2,
+        expectedInvites: 18
       })
     );
   });

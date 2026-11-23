@@ -111,3 +111,58 @@ export function formatEnGbDateTime(
     fullLabel: `${dateLabel} at ${timeLabel}`
   };
 }
+
+export interface LocalDateAndTime {
+  readonly date: string; // YYYY-MM-DD
+  readonly time: string; // HH:MM
+}
+
+function getZoneParts(utcDate: Date, timezone: EventTimezone): Record<string, string> {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: timezone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false
+  }).formatToParts(utcDate);
+
+  const map: Record<string, string> = {};
+  for (const p of parts) {
+    if (p.type !== 'literal') map[p.type] = p.value;
+  }
+  return map;
+}
+
+export function extractLocalDateAndTime(utcIso: string, timezone: EventTimezone): LocalDateAndTime {
+  const m = getZoneParts(new Date(utcIso), timezone);
+  const hour = m.hour === '24' ? '00' : (m.hour ?? '00');
+  return {
+    date: `${m.year}-${m.month}-${m.day}`,
+    time: `${hour}:${m.minute ?? '00'}`
+  };
+}
+
+export function localDateTimeToUtcIso(
+  dateStr: string,
+  timeStr: string,
+  timezone: EventTimezone
+): string {
+  const [y, mo, d] = dateStr.split('-').map(Number);
+  const [h, mi] = timeStr.split(':').map(Number);
+  const naiveUtcMs = Date.UTC(y ?? 2027, (mo ?? 1) - 1, d ?? 1, h ?? 0, mi ?? 0, 0, 0);
+  const probe = getZoneParts(new Date(naiveUtcMs), timezone);
+  const probeHour = probe.hour === '24' ? 0 : Number(probe.hour ?? 0);
+  const renderedAsUtcMs = Date.UTC(
+    Number(probe.year),
+    Number(probe.month) - 1,
+    Number(probe.day),
+    probeHour,
+    Number(probe.minute),
+    0,
+    0
+  );
+  const offsetMs = renderedAsUtcMs - naiveUtcMs;
+  return new Date(naiveUtcMs - offsetMs).toISOString();
+}

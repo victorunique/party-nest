@@ -23,10 +23,15 @@ test.describe('Party Nest v4.0 GA - Full Browser E2E Suite', () => {
     await expect(page.getByTestId('new-party-btn')).toBeVisible();
     await page.getByTestId('new-party-btn').click();
 
-    // 2. Host configures a Birthday Event (Boys Dino theme, Siblings Subject to Approval)
+    // 2. Host configures a Birthday Event (Boys Dino theme, custom Drop-off/Collection, Waiver, Food & Important Info)
     await page.getByLabel('Event Title *').fill("Leo's 6th Dino Jump Party");
     await page.getByLabel('Child First Name *').fill('Leo');
     await page.getByLabel('Turning Age *').fill('6');
+    await page.getByLabel('Drop-off Time *').fill('13:40');
+    await page.getByLabel('Collection Time *').fill('16:15');
+    await page.getByLabel('Venue Waiver Link (optional)').fill('https://jumpzone.ie/waiver');
+    await page.getByLabel('Food & Drinks (optional)').fill('Pizza and fresh fruit provided.');
+    await page.getByLabel('Important Information (optional)').fill('Please wear grip socks.');
     await page.getByTestId('theme-btn-boys').click();
     await page.getByTestId('variant-btn-dino').click();
     await page.getByTestId('offset-btn-1440').click();
@@ -52,8 +57,14 @@ test.describe('Party Nest v4.0 GA - Full Browser E2E Suite', () => {
     await page.goto(`/invite/${publicToken}`);
 
     await expect(page.getByRole('heading', { name: 'Leo is turning 6!' })).toBeVisible();
-    await expect(page.getByTestId('dropoff-card')).toContainText('13:50');
-    await expect(page.getByTestId('collection-card')).toContainText('16:00');
+    await expect(page.getByTestId('dropoff-card')).toContainText('13:40');
+    await expect(page.getByTestId('collection-card')).toContainText('16:15');
+    await expect(page.getByRole('link', { name: 'Complete Venue Waiver' })).toHaveAttribute(
+      'href',
+      'https://jumpzone.ie/waiver'
+    );
+    await expect(page.getByText('Pizza and fresh fruit provided.')).toBeVisible();
+    await expect(page.getByText('Please wear grip socks.')).toBeVisible();
     await expect(page.getByText('Crafted with care by Victor')).toBeVisible();
 
     // 5. Invitee selects "Yes, we'll be there!", adds 2 invited children (twins) and 1 sibling
@@ -108,7 +119,7 @@ test.describe('Party Nest v4.0 GA - Full Browser E2E Suite', () => {
     await expect(page.getByTestId('rsvp-readonly-card')).toContainText(
       'Online RSVPs are now closed.'
     );
-    await expect(page.getByTestId('dropoff-card')).toContainText('13:50');
+    await expect(page.getByTestId('dropoff-card')).toContainText('13:40');
     await expect(page.getByText('Jump Zone Sandyford')).toBeVisible();
   });
 

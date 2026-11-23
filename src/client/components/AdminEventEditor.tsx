@@ -17,6 +17,7 @@ import type {
   ThemeVariant
 } from '../../shared/types/event.types';
 import { ThemeIllustration } from '../themes/ThemeIllustration';
+import { ScheduleTimingSection, VenueLinksAndNotesSection } from './AdminEventExtraFields';
 
 const DEFAULT_CREATE_EVENT_DTO: CreateEventDto = {
   title: "Leo's 6th Birthday Party",
@@ -29,19 +30,19 @@ const DEFAULT_CREATE_EVENT_DTO: CreateEventDto = {
   partyEndAt: '2027-03-14T16:00:00.000Z',
   dropoffAt: '2027-03-14T13:50:00.000Z',
   collectionAt: '2027-03-14T16:00:00.000Z',
-  scheduleNote: 'Please arrive 10 mins early for grip socks.',
+  scheduleNote: null,
   venueName: 'Jump Zone Sandyford',
   venueAddress: '78 Furze Rd, Sandyford Business Park, Dublin 18',
-  mapUrl: 'https://maps.google.com/?q=Jump+Zone+Sandyford',
-  waiverUrl: 'https://jumpzone.ie/waiver',
+  mapUrl: null,
+  waiverUrl: null,
   siblingPolicy: 'siblings_approval',
   maxSiblingsPerRsvp: 3,
   rsvpOffsetMinutes: 1440,
   rsvpManualClosed: false,
   maxChildren: 20,
-  expectedInvites: 20,
-  foodInfo: 'Pizza, fruit platter, and juice boxes provided.',
-  importantInfo: 'Grip socks are mandatory.',
+  expectedInvites: null,
+  foodInfo: null,
+  importantInfo: null,
   whatsappNumber: '+353 87 123 4567',
   showWhatsapp: true,
   status: 'draft',
@@ -215,28 +216,49 @@ function VenueAddressRow(props: {
   );
 }
 
+function ExpectedInvitesAndWhatsappRow(props: {
+  readonly form: CreateEventDto;
+  readonly update: <K extends keyof CreateEventDto>(key: K, val: CreateEventDto[K]) => void;
+}): React.ReactElement {
+  return (
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div>
+        <label htmlFor="evt-expected-invites" className="block text-xs font-bold uppercase text-slate-600">Expected Invites (optional)</label>
+        <input id="evt-expected-invites" type="number" min={1} value={props.form.expectedInvites ?? ''} placeholder="Leave blank for Unknown" onChange={(e) => props.update('expectedInvites', e.target.value ? Number(e.target.value) : null)} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+      </div>
+      <div>
+        <label htmlFor="evt-whatsapp" className="block text-xs font-bold uppercase text-slate-600">Host WhatsApp Number</label>
+        <input id="evt-whatsapp" type="text" value={props.form.whatsappNumber ?? ''} placeholder="+353 87 123 4567" onChange={(e) => props.update('whatsappNumber', e.target.value.trim() ? e.target.value : null)} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+      </div>
+    </div>
+  );
+}
+
 function PolicyAndWhatsappRow(props: {
   readonly form: CreateEventDto;
   readonly update: <K extends keyof CreateEventDto>(key: K, val: CreateEventDto[K]) => void;
 }): React.ReactElement {
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-      <div>
-        <label htmlFor="evt-sibling-policy" className="block text-xs font-bold uppercase text-slate-600">Sibling Policy</label>
-        <select id="evt-sibling-policy" value={props.form.siblingPolicy} onChange={(e) => props.update('siblingPolicy', e.target.value as SiblingPolicy)} className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
-          <option value="invited_only">Invited Children Only</option>
-          <option value="siblings_welcome">Siblings Welcome</option>
-          <option value="siblings_approval">Siblings Subject to Approval</option>
-        </select>
+    <div className="space-y-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div>
+          <label htmlFor="evt-sibling-policy" className="block text-xs font-bold uppercase text-slate-600">Sibling Policy</label>
+          <select id="evt-sibling-policy" value={props.form.siblingPolicy} onChange={(e) => props.update('siblingPolicy', e.target.value as SiblingPolicy)} className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
+            <option value="invited_only">Invited Children Only</option>
+            <option value="siblings_welcome">Siblings Welcome</option>
+            <option value="siblings_approval">Siblings Subject to Approval</option>
+          </select>
+        </div>
+        <div>
+          <label htmlFor="evt-max-siblings" className="block text-xs font-bold uppercase text-slate-600">Max Siblings / Family</label>
+          <input id="evt-max-siblings" type="number" min={0} max={10} value={props.form.maxSiblingsPerRsvp ?? 3} onChange={(e) => props.update('maxSiblingsPerRsvp', Math.max(0, Math.min(10, Number(e.target.value) || 0)))} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label htmlFor="evt-max-children" className="block text-xs font-bold uppercase text-slate-600">Max Children Capacity</label>
+          <input id="evt-max-children" type="number" min={1} value={props.form.maxChildren ?? ''} placeholder="No limit" onChange={(e) => props.update('maxChildren', e.target.value ? Number(e.target.value) : null)} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
       </div>
-      <div>
-        <label htmlFor="evt-max-children" className="block text-xs font-bold uppercase text-slate-600">Max Children Capacity</label>
-        <input id="evt-max-children" type="number" min={1} value={props.form.maxChildren ?? ''} placeholder="No limit" onChange={(e) => props.update('maxChildren', e.target.value ? Number(e.target.value) : null)} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-      </div>
-      <div>
-        <label htmlFor="evt-whatsapp" className="block text-xs font-bold uppercase text-slate-600">Host WhatsApp Number</label>
-        <input id="evt-whatsapp" type="text" value={props.form.whatsappNumber ?? ''} onChange={(e) => props.update('whatsappNumber', e.target.value || null)} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-      </div>
+      <ExpectedInvitesAndWhatsappRow form={props.form} update={props.update} />
     </div>
   );
 }
@@ -271,15 +293,16 @@ function LiveMobileGuestPreview({ form }: { readonly form: CreateEventDto }): Re
   );
 }
 
-export function AdminEventEditorForm(props: {
+export interface AdminEventEditorFormProps {
   readonly initialDto: CreateEventDto;
   readonly isSaving: boolean;
   readonly onSave: (dto: CreateEventDto) => Promise<void>;
-}): React.ReactElement {
+}
+
+export function AdminEventEditorForm(props: AdminEventEditorFormProps): React.ReactElement {
   const [form, setForm] = useState<CreateEventDto>(props.initialDto);
-  const update = <K extends keyof CreateEventDto>(key: K, val: CreateEventDto[K]): void => {
-    setForm((prev) => ({ ...prev, [key]: val }));
-  };
+  const update = <K extends keyof CreateEventDto>(key: K, val: CreateEventDto[K]): void => { setForm((prev) => ({ ...prev, [key]: val })); };
+  const batchUpdate = (patch: Partial<CreateEventDto>): void => { setForm((prev) => ({ ...prev, ...patch })); };
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -287,8 +310,10 @@ export function AdminEventEditorForm(props: {
         <h2 className="text-lg font-extrabold text-slate-900">Birthday Event Details</h2>
         <TitleAndStatusRow form={form} update={update} />
         <ChildAndTimezoneRow form={form} update={update} />
-        <ThemePickerSection themeId={form.themeId} themeVariant={form.themeVariant} onChangeTheme={(tId, tVar) => setForm((p) => ({ ...p, themeId: tId, themeVariant: tVar }))} />
+        <ScheduleTimingSection form={form} update={update} onBatchUpdate={batchUpdate} />
+        <ThemePickerSection themeId={form.themeId} themeVariant={form.themeVariant} onChangeTheme={(tId, tVar) => batchUpdate({ themeId: tId, themeVariant: tVar })} />
         <VenueAddressRow form={form} update={update} />
+        <VenueLinksAndNotesSection form={form} update={update} />
         <PolicyAndWhatsappRow form={form} update={update} />
         <DeadlineOffsetSelector offsetMinutes={form.rsvpOffsetMinutes} partyStartAt={form.partyStartAt} timezone={form.timezone ?? 'Europe/Dublin'} onChange={(mins) => update('rsvpOffsetMinutes', mins)} />
         <ManualCloseCheckbox checked={Boolean(form.rsvpManualClosed)} onChange={(v) => update('rsvpManualClosed', v)} />

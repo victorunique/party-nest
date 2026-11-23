@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   calculateEffectiveDeadlineUtc,
   evaluateDeadline,
-  formatEnGbDateTime
+  extractLocalDateAndTime,
+  formatEnGbDateTime,
+  localDateTimeToUtcIso
 } from '../../src/core/deadline/deadline.engine';
 
 describe('Deadline & Lifecycle Engine (TDD)', () => {
@@ -169,6 +171,27 @@ describe('Deadline & Lifecycle Engine (TDD)', () => {
       const formatted = formatEnGbDateTime('2027-07-10T13:30:00.000Z', 'Europe/Dublin');
       expect(formatted.dateLabel).toContain('10 July 2027');
       expect(formatted.timeLabel).toBe('14:30');
+    });
+  });
+
+  describe('extractLocalDateAndTime & localDateTimeToUtcIso (DST-aware)', () => {
+    it('round-trips winter time (GMT) in Europe/Dublin accurately', () => {
+      const local = extractLocalDateAndTime('2027-03-14T13:50:00.000Z', 'Europe/Dublin');
+      expect(local).toEqual({ date: '2027-03-14', time: '13:50' });
+      expect(localDateTimeToUtcIso('2027-03-14', '13:50', 'Europe/Dublin')).toBe(
+        '2027-03-14T13:50:00.000Z'
+      );
+    });
+
+    it('round-trips summer time (IST/BST UTC+1) in Europe/Dublin & Europe/London accurately', () => {
+      const local = extractLocalDateAndTime('2027-07-10T13:30:00.000Z', 'Europe/Dublin');
+      expect(local).toEqual({ date: '2027-07-10', time: '14:30' });
+      expect(localDateTimeToUtcIso('2027-07-10', '14:30', 'Europe/Dublin')).toBe(
+        '2027-07-10T13:30:00.000Z'
+      );
+      expect(localDateTimeToUtcIso('2027-07-10', '16:15', 'Europe/London')).toBe(
+        '2027-07-10T15:15:00.000Z'
+      );
     });
   });
 });
