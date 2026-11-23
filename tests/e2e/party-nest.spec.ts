@@ -1,0 +1,133 @@
+import { expect, test } from '@playwright/test';
+
+const REQUIRED_VIEWPORTS = [
+  { width: 320, height: 568, label: 'Mobile-S (320px)' },
+  { width: 375, height: 667, label: 'Mobile-M (375px)' },
+  { width: 390, height: 844, label: 'Mobile-L (390px)' },
+  { width: 768, height: 1024, label: 'Tablet-Portrait (768px)' },
+  { width: 1024, height: 768, label: 'Tablet-Landscape / Laptop (1024px)' },
+  { width: 1440, height: 900, label: 'Desktop (1440px)' },
+  { width: 1920, height: 1080, label: 'Full-HD Desktop (1920px)' }
+] as const;
+
+test.describe('Party Nest v4.0 GA - Full Browser E2E Suite', () => {
+  test('Full Host & Invitee Journey: Admin login -> Create & Publish Event -> Guest Mobile Multi-Child & Sibling RSVP -> Admin Edit & Sibling Approval -> Read-Only Mode', async ({
+    page
+  }) => {
+    // 1. Host logs into Admin Dashboard
+    await page.goto('/admin');
+    await expect(page.getByText('Party Nest Admin')).toBeVisible();
+    await page.getByLabel('Enter your admin passcode').fill('PartyNest2027!');
+    await page.getByTestId('admin-login-btn').click();
+
+    await expect(page.getByTestId('new-party-btn')).toBeVisible();
+    await page.getByTestId('new-party-btn').click();
+
+    // 2. Host configures a Birthday Event (Boys Dino theme, Siblings Subject to Approval)
+    await page.getByLabel('Event Title *').fill("Leo's 6th Dino Jump Party");
+    await page.getByLabel('Child First Name *').fill('Leo');
+    await page.getByLabel('Turning Age *').fill('6');
+    await page.getByTestId('theme-btn-boys').click();
+    await page.getByTestId('variant-btn-dino').click();
+    await page.getByTestId('offset-btn-1440').click();
+    await expect(page.getByTestId('effective-deadline-preview')).toContainText(
+      'RSVPs will automatically close on'
+    );
+    await page.getByTestId('save-event-btn').click();
+
+    // 3. Publish the event and extract the unique Public Token URL
+    await expect(page.getByTestId('publish-party-btn')).toBeVisible();
+    await page.getByTestId('publish-party-btn').click();
+    await expect(page.getByTestId('publish-party-btn')).toBeHidden();
+
+    await page.getByTestId('tab-qr').click();
+    await expect(page.getByTestId('qr-preview-img')).toBeVisible();
+    const publicInviteUrl = await page.getByTestId('public-invite-url').innerText();
+    const tokenMatch = publicInviteUrl.match(/\/invite\/([A-Za-z0-9_-]+)$/);
+    expect(tokenMatch?.[1]).toBeTruthy();
+    const publicToken = tokenMatch![1]!;
+
+    // 4. Invitee scans QR code on Mobile (375x667) and views invitation
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.goto(`/invite/${publicToken}`);
+
+    await expect(page.getByRole('heading', { name: 'Leo is turning 6!' })).toBeVisible();
+    await expect(page.getByTestId('dropoff-card')).toContainText('13:50');
+    await expect(page.getByTestId('collection-card')).toContainText('16:00');
+    await expect(page.getByText('Crafted with care by Victor')).toBeVisible();
+
+    // 5. Invitee selects "Yes, we'll be there!", adds 2 invited children (twins) and 1 sibling
+    await page.getByTestId('choice-accept').click();
+    await page.getByRole('textbox', { name: 'Invited Child First Name 1' }).fill('Emma');
+    await page.getByRole('button', { name: '+ Add another invited child' }).click();
+    await page.getByRole('textbox', { name: 'Invited Child First Name 2' }).fill('Sophie');
+
+    await page.getByRole('button', { name: '+ Add a sibling' }).click();
+    await page.getByRole('textbox', { name: 'Sibling First Name 1' }).fill('Jack');
+
+    await page.getByLabel("Parent or Guardian's Name *").fill("Sarah O'Connor");
+    await page.getByLabel('Mobile Number (optional)').fill('+353 86 987 6543');
+    await page.getByLabel('Message to the Host (optional)').fill('The twins cannot wait!');
+
+    await page.getByTestId('submit-rsvp-btn').click();
+
+    // 6. One-time submission confirmation screen (no guest edit link, shows Add to Calendar & WhatsApp instruction)
+    await expect(page.getByTestId('rsvp-success-card')).toBeVisible();
+    await expect(page.getByTestId('rsvp-success-card')).toContainText('Emma & Sophie');
+    await expect(page.getByTestId('rsvp-success-card')).toContainText('Jack (pending)');
+    await expect(page.getByTestId('rsvp-success-card')).toContainText(
+      'Need to make a change to your RSVP? Please contact the host via WhatsApp'
+    );
+
+    // 7. Host views real-time RSVP dashboard on Desktop, approves sibling, and edits RSVP on behalf of guest
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/admin');
+    await page.getByRole('button', { name: 'Manage & View RSVPs' }).first().click();
+
+    await expect(page.getByTestId('stat-total-responses')).toHaveText('1');
+    await expect(page.getByTestId('stat-confirmed-children')).toHaveText('2');
+    await expect(page.getByTestId('stat-pending-siblings')).toHaveText('1');
+
+    // Host edits the RSVP on behalf of Guest (adds another sibling or approves Jack and updates message)
+    await page.getByRole('button', { name: 'Edit RSVP' }).first().click();
+    await page.getByLabel('Sibling Approval Status').selectOption('approved');
+    await page.getByLabel('Message / Note').fill('Approved Jack via WhatsApp!');
+    await page.getByTestId('modal-save-rsvp-btn').click();
+
+    // Confirmed children updates immediately from 2 to 3, pending siblings becomes 0
+    await expect(page.getByTestId('stat-confirmed-children')).toHaveText('3');
+    await expect(page.getByTestId('stat-pending-siblings')).toHaveText('0');
+
+    // 8. Host manually closes RSVPs (or deadline passes) -> Guest page switches to Read-Only mode
+    await page.getByTestId('tab-edit').click();
+    await page.locator('#evt-manual-close').check();
+    await page.getByTestId('save-event-btn').click();
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/invite/${publicToken}`);
+    await expect(page.getByTestId('rsvp-readonly-card')).toContainText(
+      'Online RSVPs are now closed.'
+    );
+    await expect(page.getByTestId('dropoff-card')).toContainText('13:50');
+    await expect(page.getByText('Jump Zone Sandyford')).toBeVisible();
+  });
+
+  test('Responsive Pixel-Perfection Across All 7 Viewports (320px to 1920px): Zero Horizontal Overflow & Interactive Sandbox', async ({
+    page
+  }) => {
+    for (const vp of REQUIRED_VIEWPORTS) {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await page.goto('/sandbox');
+
+      await expect(page.getByRole('heading', { name: 'Leo is turning 6!' })).toBeVisible();
+      await expect(page.getByText('Crafted with care by Victor')).toBeVisible();
+
+      const hasHorizontalOverflow = await page.evaluate(() => {
+        return document.documentElement.scrollWidth > window.innerWidth;
+      });
+      expect(hasHorizontalOverflow, `Viewport ${vp.label} must not overflow horizontally`).toBe(
+        false
+      );
+    }
+  });
+});

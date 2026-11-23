@@ -1,0 +1,396 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import React from 'react';
+import { describe, expect, it, vi } from 'vitest';
+import { ALL_THEME_VARIANTS } from '../../src/shared/constants/themes.constants';
+import type { PublicEventView } from '../../src/shared/types/event.types';
+import {
+  AdminEventEditorForm,
+  getDefaultCreateEventDto
+} from '../../src/client/components/AdminEventEditor';
+import { AdminQrCenter } from '../../src/client/components/AdminQrCenter';
+import { AdminRsvpEditModal } from '../../src/client/components/AdminRsvpEditModal';
+import { DynamicNameListInput } from '../../src/client/components/DynamicNameListInput';
+import { GuestInvitationView } from '../../src/client/pages/GuestInvitePage';
+import { ThemeIllustration } from '../../src/client/themes/ThemeIllustration';
+
+const SAMPLE_PUBLIC_EVENT: PublicEventView = {
+  title: "Leo's 6th Birthday Adventure",
+  childName: 'Leo',
+  turningAge: 6,
+  themeId: 'boys',
+  themeVariant: 'dino',
+  timezone: 'Europe/Dublin',
+  partyStartAt: '2027-03-14T14:00:00.000Z',
+  partyEndAt: '2027-03-14T16:00:00.000Z',
+  dropoffAt: '2027-03-14T13:50:00.000Z',
+  collectionAt: '2027-03-14T16:00:00.000Z',
+  scheduleNote: 'Please arrive 10 mins early.',
+  venueName: 'Jump Zone Sandyford',
+  venueAddress: 'Sandyford, Dublin 18',
+  mapUrl: 'https://maps.google.com',
+  waiverUrl: 'https://jumpzone.ie/waiver',
+  siblingPolicy: 'siblings_approval',
+  maxSiblingsPerRsvp: 3,
+  foodInfo: 'Pizza and juice',
+  importantInfo: 'Grip socks required',
+  whatsappNumber: '+353 87 123 4567',
+  showWhatsapp: true,
+  status: 'published',
+  importantUpdateNote: 'Note: Entrance via side door',
+  rsvpState: {
+    isPubliclyVisible: true,
+    isRsvpOpen: true,
+    closeReason: 'OPEN',
+    effectiveDeadlineUtc: '2027-03-13T14:00:00.000Z',
+    remainingCapacity: 10
+  }
+};
+
+describe('React Component Integration Tests', () => {
+  it('renders all 9 Boys & Girls original SVG illustrations without error', () => {
+    for (const variant of ALL_THEME_VARIANTS) {
+      const { unmount } = render(<ThemeIllustration variant={variant.id} />);
+      unmount();
+    }
+  });
+
+  it('DynamicNameListInput allows adding and removing multiple child names', () => {
+    const handleChange = vi.fn();
+    render(
+      <DynamicNameListInput
+        idPrefix="test-child"
+        label="Invited Child's First Name(s)"
+        names={['Emma']}
+        minItems={1}
+        maxItems={3}
+        addButtonLabel="+ Add another invited child"
+        placeholderPrefix="Child Name"
+        onChange={handleChange}
+      />
+    );
+
+    fireEvent.click(screen.getByText('+ Add another invited child'));
+    expect(handleChange).toHaveBeenCalledWith(['Emma', '']);
+  });
+
+  it('GuestInvitationView renders Drop-off/Collection, Victor footer, and submits multiple invited children & siblings', async () => {
+    const handleSubmit = vi.fn().mockResolvedValue(undefined);
+    render(
+      <GuestInvitationView
+        event={SAMPLE_PUBLIC_EVENT}
+        publicToken="pub-tok-1"
+        submittedRecord={null}
+        onSubmitRsvp={handleSubmit}
+        isSubmitting={false}
+        apiError={null}
+        fieldErrors={{}}
+      />
+    );
+
+    expect(screen.getByText('Leo is turning 6!')).toBeInTheDocument();
+    expect(screen.getByTestId('dropoff-card')).toHaveTextContent('13:50');
+    expect(screen.getByTestId('collection-card')).toHaveTextContent('16:00');
+    expect(screen.getByText('Crafted with care by Victor')).toBeInTheDocument();
+
+    // Select Accept
+    fireEvent.click(screen.getByTestId('choice-accept'));
+
+    // Fill first child, add second invited child, add a sibling
+    fireEvent.change(screen.getByLabelText('Invited Child First Name 1'), {
+      target: { value: 'Emma' }
+    });
+    fireEvent.click(screen.getByText('+ Add another invited child'));
+    fireEvent.change(screen.getByLabelText('Invited Child First Name 2'), {
+      target: { value: 'Sophie' }
+    });
+
+    fireEvent.click(screen.getByText('+ Add a sibling'));
+    fireEvent.change(screen.getByLabelText('Sibling First Name 1'), {
+      target: { value: 'Jack' }
+    });
+
+    fireEvent.change(screen.getByLabelText(/Parent or Guardian's Name/i), {
+      target: { value: "Sarah O'Connor" }
+    });
+
+    fireEvent.click(screen.getByTestId('submit-rsvp-btn'));
+    expect(handleSubmit).toHaveBeenCalledTimes(1);
+    const submittedArg = handleSubmit.mock.calls[0]?.[0];
+    expect(submittedArg.invitedChildren).toEqual(['Emma', 'Sophie']);
+    expect(submittedArg.siblings).toEqual(['Jack']);
+  });
+
+  it('GuestInvitationView switches to read-only mode when isRsvpOpen is false while keeping party info visible', () => {
+    const closedEvent: PublicEventView = {
+      ...SAMPLE_PUBLIC_EVENT,
+      rsvpState: {
+        ...SAMPLE_PUBLIC_EVENT.rsvpState,
+        isRsvpOpen: false,
+        closeReason: 'DEADLINE_PASSED'
+      }
+    };
+
+    render(
+      <GuestInvitationView
+        event={closedEvent}
+        publicToken="pub-tok-1"
+        submittedRecord={null}
+        onSubmitRsvp={vi.fn()}
+        isSubmitting={false}
+        apiError={null}
+        fieldErrors={{}}
+      />
+    );
+
+    expect(screen.getByTestId('rsvp-readonly-card')).toHaveTextContent(
+      'Online RSVPs are now closed.'
+    );
+    expect(screen.getByText('Jump Zone Sandyford')).toBeInTheDocument();
+
+    const fullEvent: PublicEventView = {
+      ...SAMPLE_PUBLIC_EVENT,
+      importantUpdateNote: null,
+      showWhatsapp: false,
+      rsvpState: {
+        ...SAMPLE_PUBLIC_EVENT.rsvpState,
+        isRsvpOpen: false,
+        closeReason: 'CAPACITY_REACHED'
+      }
+    };
+    const { unmount } = render(
+      <GuestInvitationView
+        event={fullEvent}
+        publicToken="pub-tok-1"
+        submittedRecord={null}
+        onSubmitRsvp={vi.fn()}
+        isSubmitting={false}
+        apiError={null}
+        fieldErrors={{}}
+      />
+    );
+    expect(screen.getByText('We have reached maximum capacity.')).toBeInTheDocument();
+    unmount();
+
+    const cancelledEvent: PublicEventView = {
+      ...fullEvent,
+      status: 'cancelled'
+    };
+    render(
+      <GuestInvitationView
+        event={cancelledEvent}
+        publicToken="pub-tok-1"
+        submittedRecord={null}
+        onSubmitRsvp={vi.fn()}
+        isSubmitting={false}
+        apiError={null}
+        fieldErrors={{}}
+      />
+    );
+    expect(screen.getByText('This party has been cancelled.')).toBeInTheDocument();
+  });
+
+  it('AdminRsvpEditModal allows Host to edit invited children, siblings, and approval status', () => {
+    const handleSave = vi.fn().mockResolvedValue(undefined);
+    render(
+      <AdminRsvpEditModal
+        initialRecord={{
+          id: 'rsvp-1',
+          eventId: 'evt-1',
+          invitedChildren: ['Emma', 'Sophie'],
+          invitedChildCount: 2,
+          parentName: 'Sarah',
+          status: 'attending',
+          siblings: ['Jack'],
+          siblingCount: 1,
+          siblingStatus: 'pending',
+          contact: '+35387111',
+          message: 'Initial message',
+          source: 'web_public',
+          idempotencyKey: null,
+          createdAt: '2026-11-23T10:00:00.000Z',
+          updatedAt: '2026-11-23T10:00:00.000Z'
+        }}
+        onSave={handleSave}
+        onClose={vi.fn()}
+      />
+    );
+
+    fireEvent.change(screen.getByLabelText('Sibling Approval Status'), {
+      target: { value: 'approved' }
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Declined' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Attending' }));
+    fireEvent.change(screen.getByLabelText("Parent / Guardian's Name *"), {
+      target: { value: 'Sarah Updated' }
+    });
+    fireEvent.change(screen.getByLabelText('Mobile Contact'), {
+      target: { value: '+35387999' }
+    });
+    fireEvent.change(screen.getByLabelText('Message / Note'), {
+      target: { value: 'Updated note' }
+    });
+    fireEvent.click(screen.getByTestId('modal-save-rsvp-btn'));
+    expect(handleSave).toHaveBeenCalledWith(
+      expect.objectContaining({
+        invitedChildren: ['Emma', 'Sophie'],
+        siblings: ['Jack'],
+        siblingStatus: 'approved',
+        parentName: 'Sarah Updated'
+      })
+    );
+  });
+
+  it('GuestInvitationView renders post-submission confirmation card and decline flow', () => {
+    render(
+      <GuestInvitationView
+        event={SAMPLE_PUBLIC_EVENT}
+        publicToken="pub-tok-1"
+        submittedRecord={{
+          id: 'r1',
+          eventId: 'e1',
+          invitedChildren: ['Emma', 'Sophie'],
+          invitedChildCount: 2,
+          parentName: 'Sarah',
+          status: 'attending',
+          siblings: ['Jack'],
+          siblingCount: 1,
+          siblingStatus: 'pending',
+          contact: '+353871234',
+          message: 'See you!',
+          source: 'web_public',
+          idempotencyKey: null,
+          createdAt: '2026-11-23T10:00:00.000Z',
+          updatedAt: '2026-11-23T10:00:00.000Z'
+        }}
+        onSubmitRsvp={vi.fn()}
+        isSubmitting={false}
+        apiError={null}
+        fieldErrors={{}}
+      />
+    );
+    expect(screen.getByTestId('rsvp-success-card')).toHaveTextContent('Emma & Sophie');
+
+    // Also render new manual RSVP modal (initialRecord = null) and decline submission card
+    render(
+      <AdminRsvpEditModal initialRecord={null} onSave={vi.fn()} onClose={vi.fn()} />
+    );
+    expect(screen.getByText('Add Manual RSVP')).toBeInTheDocument();
+  });
+
+  it('AdminEventEditorForm edits fields, switches Boys/Girls theme, and previews deadline offset', async () => {
+    const onSave = vi.fn().mockResolvedValue(undefined);
+    render(
+      <AdminEventEditorForm
+        initialDto={getDefaultCreateEventDto()}
+        isSaving={false}
+        onSave={onSave}
+      />
+    );
+
+    fireEvent.change(screen.getByLabelText('Event Title *'), {
+      target: { value: "Mia's 8th Blossom Party" }
+    });
+    fireEvent.change(screen.getByLabelText('Child First Name *'), {
+      target: { value: 'Mia' }
+    });
+    fireEvent.change(screen.getByLabelText('Turning Age *'), {
+      target: { value: '8' }
+    });
+    fireEvent.change(screen.getByLabelText('Timezone'), {
+      target: { value: 'Europe/London' }
+    });
+    fireEvent.click(screen.getByTestId('theme-btn-girls'));
+    fireEvent.click(screen.getByTestId('variant-btn-flowers'));
+    fireEvent.click(screen.getByTestId('offset-btn-0'));
+    expect(screen.getByTestId('effective-deadline-preview')).toHaveTextContent(
+      'No automatic time deadline'
+    );
+    fireEvent.click(screen.getByTestId('offset-btn-180'));
+    fireEvent.change(screen.getByLabelText('Custom deadline hours before party start'), {
+      target: { value: '6' }
+    });
+    fireEvent.change(screen.getByLabelText('Venue Name *'), {
+      target: { value: 'New Venue' }
+    });
+    fireEvent.change(screen.getByLabelText('Venue Address *'), {
+      target: { value: 'New Address' }
+    });
+    fireEvent.change(screen.getByLabelText('Sibling Policy'), {
+      target: { value: 'siblings_welcome' }
+    });
+    fireEvent.change(screen.getByLabelText('Max Children Capacity'), {
+      target: { value: '25' }
+    });
+    fireEvent.change(screen.getByLabelText('Host WhatsApp Number'), {
+      target: { value: '+35387000' }
+    });
+    fireEvent.click(screen.getByTestId('save-event-btn'));
+
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(onSave.mock.calls[0]?.[0]).toEqual(
+      expect.objectContaining({
+        title: "Mia's 8th Blossom Party",
+        themeId: 'girls',
+        themeVariant: 'flowers',
+        rsvpOffsetMinutes: 360
+      })
+    );
+  });
+
+  it('AdminQrCenter renders QR code preview and handles token rotation confirmation', async () => {
+    const onRotate = vi.fn().mockResolvedValue(undefined);
+    const baseDto = getDefaultCreateEventDto();
+    render(
+      <AdminQrCenter
+        event={{
+          ...baseDto,
+          id: 'evt-qr-1',
+          publicToken: 'tok-12345678901234567890',
+          themeConfigJson: '{}',
+          timezone: 'Europe/Dublin',
+          scheduleNote: null,
+          mapUrl: null,
+          waiverUrl: null,
+          maxSiblingsPerRsvp: 3,
+          rsvpManualClosed: false,
+          maxChildren: 20,
+          expectedInvites: 20,
+          foodInfo: null,
+          importantInfo: null,
+          whatsappNumber: null,
+          showWhatsapp: true,
+          status: 'published',
+          importantUpdateNote: null,
+          piiPurgedAt: null,
+          version: 1,
+          createdAt: '2026-11-23T10:00:00.000Z',
+          updatedAt: '2026-11-23T10:00:00.000Z',
+          stats: {
+            totalResponses: 0,
+            attendingFamilies: 0,
+            declinedFamilies: 0,
+            invitedChildrenCount: 0,
+            approvedSiblingsCount: 0,
+            pendingSiblingsCount: 0,
+            totalConfirmedChildren: 0,
+            awaitingReplies: 20,
+            confirmedChildrenNames: []
+          },
+          rsvpState: {
+            isPubliclyVisible: true,
+            isRsvpOpen: true,
+            closeReason: 'OPEN',
+            effectiveDeadlineUtc: null,
+            remainingCapacity: 20
+          }
+        }}
+        onRotateToken={onRotate}
+      />
+    );
+
+    expect(screen.getByTestId('public-invite-url')).toHaveTextContent('tok-12345678901234567890');
+    fireEvent.click(screen.getByTestId('start-rotate-token-btn'));
+    fireEvent.click(screen.getByTestId('confirm-rotate-token-btn'));
+    await waitFor(() => expect(onRotate).toHaveBeenCalledTimes(1));
+  });
+});

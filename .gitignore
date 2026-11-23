@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+reports/
+.stryker-tmp/
+.wrangler/
+test-results/
+playwright-report/
+.DS_Store
+.dev.vars
+*.log
