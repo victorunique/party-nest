@@ -41,9 +41,12 @@ test.describe('Party Nest v4.0 GA - Full Browser E2E Suite', () => {
     await page.getByTestId('save-event-btn').click();
 
     // 3. Publish the event and extract the unique Public Token URL
+    await expect(page.getByTestId('event-status-badge')).toHaveText('draft');
     await expect(page.getByTestId('publish-party-btn')).toBeVisible();
     await page.getByTestId('publish-party-btn').click();
     await expect(page.getByTestId('publish-party-btn')).toBeHidden();
+    await expect(page.getByTestId('event-status-badge')).toHaveText('published');
+    await expect(page.getByTestId('event-rsvp-state-badge')).toHaveText('RSVPs Open');
 
     await page.getByTestId('tab-qr').click();
     await expect(page.getByTestId('qr-preview-img')).toBeVisible();

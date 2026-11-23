@@ -311,12 +311,28 @@ function AdminRsvpsTabView(props: {
   );
 }
 
+const EVENT_STATUS_BADGE_MAP: Record<string, string> = {
+  published: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+  draft: 'bg-slate-100 text-slate-700 border-slate-200',
+  cancelled: 'bg-rose-100 text-rose-800 border-rose-200',
+  completed: 'bg-blue-100 text-blue-800 border-blue-200',
+  archived: 'bg-slate-200 text-slate-700 border-slate-300'
+};
+
 function DetailTopBar(props: { readonly event: EnrichedAdminEvent; readonly onBack: () => void; readonly onPublish: () => Promise<void> }): React.ReactElement {
+  const statusCls = EVENT_STATUS_BADGE_MAP[props.event.status] ?? 'bg-slate-100 text-slate-700 border-slate-200';
+  const rsvpCls = props.event.rsvpState.isRsvpOpen
+    ? 'bg-blue-50 text-blue-800 border-blue-200'
+    : 'bg-amber-50 text-amber-800 border-amber-200';
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div>
         <button type="button" onClick={props.onBack} className="text-xs font-bold text-blue-600 hover:underline">← Back to All Parties</button>
-        <h1 className="mt-1 text-2xl font-extrabold text-slate-900">{props.event.title}</h1>
+        <div className="mt-1 flex flex-wrap items-center gap-2.5">
+          <h1 className="text-2xl font-extrabold text-slate-900">{props.event.title}</h1>
+          <span data-testid="event-status-badge" className={`rounded-full border px-2.5 py-0.5 text-xs font-bold uppercase ${statusCls}`}>{props.event.status}</span>
+          <span data-testid="event-rsvp-state-badge" className={`rounded-full border px-2.5 py-0.5 text-xs font-bold ${rsvpCls}`}>{props.event.rsvpState.isRsvpOpen ? 'RSVPs Open' : 'RSVPs Closed'}</span>
+        </div>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {props.event.status === 'draft' && (
