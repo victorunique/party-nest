@@ -3,6 +3,7 @@
   "version": "4.0.0",
   "private": true,
   "type": "module",
+  "packageManager": "npm@11.11.1",
   "description": "Kids' Birthday Party Invitation & RSVP Web App built on Cloudflare Workers & D1",
   "scripts": {
     "dev": "vite",
