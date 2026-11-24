@@ -74,20 +74,19 @@ function validatePublicSiblings(
   status: RsvpStatus,
   siblings: readonly string[],
   policy: SiblingPolicy,
-  maxSiblings: number,
   errors: Record<string, string>
 ): void {
   if (status !== 'attending' || siblings.length === 0) return;
   if (policy === 'invited_only') {
     errors.siblings = 'This party is for invited children only.';
-  } else if (!isValidChildNameList(siblings, 0, maxSiblings)) {
-    errors.siblings = `You may add up to ${maxSiblings} valid sibling names.`;
+  } else if (!isValidChildNameList(siblings, 0, 10)) {
+    errors.siblings = 'Please enter valid sibling names (up to 10).';
   }
 }
 
 export function validatePublicRsvpSubmission(
   dto: PublicRsvpSubmitDto,
-  policyConfig: { readonly siblingPolicy: SiblingPolicy; readonly maxSiblingsPerRsvp: number }
+  policyConfig: { readonly siblingPolicy: SiblingPolicy }
 ): ValidationResult<ValidatedRsvpData> {
   const invitedChildren = sanitizeNameArray(dto.invitedChildren);
   const parentName = String(dto.parentName ?? '').trim();
@@ -96,7 +95,7 @@ export function validatePublicRsvpSubmission(
   const message = toOptionalTrimmed(dto.message);
 
   const errors = validateCommonRsvpFields(invitedChildren, parentName, contact, message);
-  validatePublicSiblings(dto.status, siblings, policyConfig.siblingPolicy, policyConfig.maxSiblingsPerRsvp, errors);
+  validatePublicSiblings(dto.status, siblings, policyConfig.siblingPolicy, errors);
   if (Object.keys(errors).length > 0) return { ok: false, errors };
 
   return {

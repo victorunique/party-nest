@@ -212,7 +212,6 @@ sequenceDiagram
 | | Google/Apple Map Link | `map_url` | 可选 | 合法 `https://` URL，移动端一键唤起地图导航 |
 | | Venue Waiver Link | `waiver_url` | 可选 | 合法 `https://` URL（蹦床馆/室内游乐场常需家长提前签署电子免责协议） |
 | **活动政策与容量** | Sibling Policy | `sibling_policy` | 必填 | 枚举：`invited_only` \| `siblings_welcome`（默认 `siblings_welcome`） |
-| | Max Siblings Per Family| `max_siblings_per_rsvp`| 可选 | 整数，默认 `3`（当政策为 `siblings_welcome` 时限制单家庭可添加的随行兄弟姐妹上限） |
 | | RSVP Deadline Offset | `rsvp_offset_minutes` | 必填 | 非负整数（单位：分钟），`0` 代表无自动时间截止 |
 | | Manual RSVP Closed | `rsvp_manual_closed` | 必填 | 布尔值 (`0` 或 `1`)，默认 `0` |
 | | Maximum Children | `max_children` | 可选 | 正整数（null 表示不设硬性上限；设置后按 Confirmed Children 控制容量） |
@@ -284,7 +283,7 @@ sequenceDiagram
 | **首屏意向选择** | Attendance Choice | 必填 | 两个大尺寸高对比度按钮：<br>- `Yes, we'll be there!` (`attending`)<br>- `Sorry, we can't make it` (`declined`) |
 | **当选择 `Yes` (Accept)** | **Invited Child's First Name(s)** | 必填（可多个） | 动态姓名输入列表 `invited_children_names: string[]`：<br>- 默认展示 1 个输入框（必填，1-50 字符）<br>- 下方提供 `+ Add another invited child` 按钮（最多可添加 5 名同家庭受邀儿童，每行可删除），确保每个受邀孩子都有明确名字，受邀儿童人数 `invited_child_count = 数组长度`。 |
 | | **Parent / Guardian's Name** | 必填 | 文本输入，1-80 字符。 |
-| | **Accompanying Sibling(s) Name(s)** | 条件显示（可多个） | 动态姓名输入列表 `sibling_names: string[]`，取决于 `Sibling Policy`：<br>- `invited_only`：不显示输入框，提示 *"Please note this party is for invited children only."*<br>- `siblings_welcome`：提供 `+ Add a sibling` 按钮，每添加一行输入 1 名随行兄弟姐妹的 First Name（上限受 `max_siblings_per_rsvp` 控制），直接计入确认人数。<br>- 随行兄弟姐妹人数 `sibling_count = 数组长度`。 |
+| | **Accompanying Sibling(s) Name(s)** | 条件显示（可多个） | 动态姓名输入列表 `sibling_names: string[]`，取决于 `Sibling Policy`：<br>- `invited_only`：不显示输入框，提示 *"Please note this party is for invited children only."*<br>- `siblings_welcome`：提供 `+ Add a sibling` 按钮，每添加一行输入 1 名随行兄弟姐妹的 First Name，直接计入确认人数。<br>- 随行兄弟姐妹人数 `sibling_count = 数组长度`。 |
 | | **Mobile Number (Optional)** | 可选 | `type="tel"`，`inputmode="tel"`，0-30 字符，方便 Host 在紧急情况时联系。 |
 | | **Message to the Host (Optional)** | 可选 | 多行文本，0-500 字符（如祝福语、接送备注等）。 |
 | **当选择 `No` (Decline)**| **Invited Child's First Name(s)** | 必填（可多个） | 默认展示 1 个受邀儿童姓名输入框（同样支持 `+ Add another invited child`），不展示 Siblings 字段。 |

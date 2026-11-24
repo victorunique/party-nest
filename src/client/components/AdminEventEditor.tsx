@@ -31,7 +31,6 @@ const DEFAULT_CREATE_EVENT_DTO: CreateEventDto = {
   mapUrl: null,
   waiverUrl: null,
   siblingPolicy: 'siblings_welcome',
-  maxSiblingsPerRsvp: 3,
   rsvpOffsetMinutes: 1440,
   rsvpManualClosed: false,
   maxChildren: 20,
@@ -195,17 +194,13 @@ function PolicyAndWhatsappRow(props: {
 }): React.ReactElement {
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
           <label htmlFor="evt-sibling-policy" className="block text-xs font-bold uppercase text-slate-600">Sibling Policy</label>
           <select id="evt-sibling-policy" value={props.form.siblingPolicy} onChange={(e) => props.update('siblingPolicy', e.target.value as SiblingPolicy)} className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
             <option value="invited_only">Invited Children Only</option>
             <option value="siblings_welcome">Siblings Welcome</option>
           </select>
-        </div>
-        <div>
-          <label htmlFor="evt-max-siblings" className="block text-xs font-bold uppercase text-slate-600">Max Siblings / Family</label>
-          <input id="evt-max-siblings" type="number" min={0} max={10} value={props.form.maxSiblingsPerRsvp ?? 3} onChange={(e) => props.update('maxSiblingsPerRsvp', Math.max(0, Math.min(10, Number(e.target.value) || 0)))} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         </div>
         <div>
           <label htmlFor="evt-max-children" className="block text-xs font-bold uppercase text-slate-600">Max Children Capacity</label>

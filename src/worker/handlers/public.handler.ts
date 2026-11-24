@@ -37,7 +37,7 @@ function toPublicEventView(
     dropoffAt: e.dropoffAt, collectionAt: e.collectionAt,
     scheduleNote: e.scheduleNote, venueName: e.venueName, venueAddress: e.venueAddress,
     mapUrl: e.mapUrl, waiverUrl: e.waiverUrl, siblingPolicy: e.siblingPolicy,
-    maxSiblingsPerRsvp: e.maxSiblingsPerRsvp, foodInfo: e.foodInfo,
+    foodInfo: e.foodInfo,
     importantInfo: e.importantInfo,
     whatsappNumber: e.showWhatsapp ? e.whatsappNumber : null,
     showWhatsapp: e.showWhatsapp, status: e.status,
@@ -119,8 +119,7 @@ async function persistPublicRsvp(
   nowUtc: string
 ): Promise<Response> {
   const validation = validatePublicRsvpSubmission(dto, {
-    siblingPolicy: event.siblingPolicy,
-    maxSiblingsPerRsvp: event.maxSiblingsPerRsvp
+    siblingPolicy: event.siblingPolicy
   });
   if (!validation.ok) {
     return jsonError('INVALID_INPUT', 'Please check the fields below.', 422, validation.errors);

@@ -36,8 +36,7 @@ describe('Validation Engine (TDD & High-Assertion Strength)', () => {
           message: 'x'.repeat(500)
         },
         {
-          siblingPolicy: 'siblings_welcome',
-          maxSiblingsPerRsvp: 2
+          siblingPolicy: 'siblings_welcome'
         }
       );
 
@@ -61,7 +60,7 @@ describe('Validation Engine (TDD & High-Assertion Strength)', () => {
           contact: '1'.repeat(30),
           message: '   '
         },
-        { siblingPolicy: 'invited_only', maxSiblingsPerRsvp: 0 }
+        { siblingPolicy: 'invited_only' }
       );
       expect(res.ok).toBe(true);
       if (res.ok) {
@@ -71,23 +70,22 @@ describe('Validation Engine (TDD & High-Assertion Strength)', () => {
       }
     });
 
-    it('accepts siblings up to maxSiblingsPerRsvp under siblings_welcome policy', () => {
+    it('accepts multiple siblings under siblings_welcome policy', () => {
       const result = validatePublicRsvpSubmission(
         {
           status: 'attending',
           invitedChildren: ['Leo'],
           parentName: 'David Walsh',
-          siblings: ['Noah', 'Lily']
+          siblings: ['Noah', 'Lily', 'Sam', 'Mia']
         },
         {
-          siblingPolicy: 'siblings_welcome',
-          maxSiblingsPerRsvp: 2
+          siblingPolicy: 'siblings_welcome'
         }
       );
 
       expect(result.ok).toBe(true);
       if (result.ok) {
-        expect(result.value.siblings).toEqual(['Noah', 'Lily']);
+        expect(result.value.siblings).toEqual(['Noah', 'Lily', 'Sam', 'Mia']);
       }
     });
 
@@ -100,8 +98,7 @@ describe('Validation Engine (TDD & High-Assertion Strength)', () => {
           siblings: ['Noah']
         },
         {
-          siblingPolicy: 'invited_only',
-          maxSiblingsPerRsvp: 0
+          siblingPolicy: 'invited_only'
         }
       );
 
@@ -115,7 +112,7 @@ describe('Validation Engine (TDD & High-Assertion Strength)', () => {
     it('rejects empty invitedChildren, >5 invitedChildren, >50 char child name, or HTML brackets', () => {
       const emptyRes = validatePublicRsvpSubmission(
         { status: 'attending', invitedChildren: ['   '], parentName: 'Valid' },
-        { siblingPolicy: 'invited_only', maxSiblingsPerRsvp: 0 }
+        { siblingPolicy: 'invited_only' }
       );
       expect(emptyRes.ok).toBe(false);
       if (!emptyRes.ok) {
@@ -126,7 +123,7 @@ describe('Validation Engine (TDD & High-Assertion Strength)', () => {
 
       const sixKidsRes = validatePublicRsvpSubmission(
         { status: 'attending', invitedChildren: ['1', '2', '3', '4', '5', '6'], parentName: 'Valid' },
-        { siblingPolicy: 'invited_only', maxSiblingsPerRsvp: 0 }
+        { siblingPolicy: 'invited_only' }
       );
       expect(sixKidsRes.ok).toBe(false);
       if (!sixKidsRes.ok) {
@@ -135,13 +132,13 @@ describe('Validation Engine (TDD & High-Assertion Strength)', () => {
 
       const longChildRes = validatePublicRsvpSubmission(
         { status: 'attending', invitedChildren: ['a'.repeat(51)], parentName: 'Valid' },
-        { siblingPolicy: 'invited_only', maxSiblingsPerRsvp: 0 }
+        { siblingPolicy: 'invited_only' }
       );
       expect(longChildRes.ok).toBe(false);
 
       const htmlChildRes = validatePublicRsvpSubmission(
         { status: 'attending', invitedChildren: ['Leo<script>'], parentName: 'Valid' },
-        { siblingPolicy: 'invited_only', maxSiblingsPerRsvp: 0 }
+        { siblingPolicy: 'invited_only' }
       );
       expect(htmlChildRes.ok).toBe(false);
     });
@@ -155,7 +152,7 @@ describe('Validation Engine (TDD & High-Assertion Strength)', () => {
           contact: '12345abc',
           message: 'x'.repeat(501)
         },
-        { siblingPolicy: 'siblings_welcome', maxSiblingsPerRsvp: 2 }
+        { siblingPolicy: 'siblings_welcome' }
       );
       expect(res1.ok).toBe(false);
       if (!res1.ok) {
@@ -175,16 +172,16 @@ describe('Validation Engine (TDD & High-Assertion Strength)', () => {
           parentName: 'P'.repeat(81),
           contact: '1'.repeat(31),
           message: 'bad > tag',
-          siblings: ['S1', 'S2', 'S3']
+          siblings: Array.from({ length: 11 }, (_, i) => `S${i}`)
         },
-        { siblingPolicy: 'siblings_welcome', maxSiblingsPerRsvp: 2 }
+        { siblingPolicy: 'siblings_welcome' }
       );
       expect(res2.ok).toBe(false);
       if (!res2.ok) {
         expect(res2.errors.parentName).toBeDefined();
         expect(res2.errors.contact).toBeDefined();
         expect(res2.errors.message).toBeDefined();
-        expect(res2.errors.siblings).toBe('You may add up to 2 valid sibling names.');
+        expect(res2.errors.siblings).toBe('Please enter valid sibling names (up to 10).');
       }
     });
 
@@ -197,8 +194,7 @@ describe('Validation Engine (TDD & High-Assertion Strength)', () => {
           siblings: ['ShouldBeCleared']
         },
         {
-          siblingPolicy: 'siblings_welcome',
-          maxSiblingsPerRsvp: 3
+          siblingPolicy: 'siblings_welcome'
         }
       );
 

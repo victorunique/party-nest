@@ -24,7 +24,6 @@ const SANDBOX_BASE_EVENT: Omit<PublicEventView, 'themeId' | 'themeVariant' | 'si
   venueAddress: '78 Furze Rd, Sandyford Business Park, Dublin 18',
   mapUrl: 'https://maps.google.com',
   waiverUrl: 'https://jumpzone.ie/waiver',
-  maxSiblingsPerRsvp: 3,
   foodInfo: 'Pizza, fruit platter, and juice boxes.',
   importantInfo: 'Grip socks are mandatory for all jumpers.',
   whatsappNumber: '+353 87 123 4567',

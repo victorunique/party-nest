@@ -155,7 +155,7 @@ function RsvpExpandedFields(props: {
       {showSibs && (
         <DynamicNameListInput
           idPrefix="sibling-name" label={EN_GB_COPY.siblingFieldLabel}
-          names={draft.siblings} minItems={0} maxItems={props.event.maxSiblingsPerRsvp}
+          names={draft.siblings} minItems={0} maxItems={10}
           addButtonLabel={EN_GB_COPY.addSiblingButton} placeholderPrefix="Sibling First Name"
           error={props.fieldErrors.siblings} onChange={draft.setSiblings}
         />

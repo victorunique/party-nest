@@ -31,7 +31,6 @@ const SAMPLE_PUBLIC_EVENT: PublicEventView = {
   mapUrl: 'https://maps.google.com',
   waiverUrl: 'https://jumpzone.ie/waiver',
   siblingPolicy: 'siblings_welcome',
-  maxSiblingsPerRsvp: 3,
   foodInfo: 'Pizza and juice',
   importantInfo: 'Grip socks required',
   whatsappNumber: '+353 87 123 4567',
@@ -331,9 +330,7 @@ describe('React Component Integration Tests', () => {
     fireEvent.change(screen.getByLabelText('Important Update Banner (optional)'), {
       target: { value: 'Updated entrance gate' }
     });
-    fireEvent.change(screen.getByLabelText('Max Siblings / Family'), {
-      target: { value: '2' }
-    });
+    expect(screen.queryByLabelText('Max Siblings / Family')).not.toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Expected Invites (optional)'), {
       target: { value: '18' }
     });
@@ -376,7 +373,6 @@ describe('React Component Integration Tests', () => {
         waiverUrl: 'https://venue.example.com/waiver',
         foodInfo: 'Sandwiches and birthday cake',
         importantInfo: 'Free parking behind the hall',
-        maxSiblingsPerRsvp: 2,
         expectedInvites: 18
       })
     );
@@ -396,7 +392,6 @@ describe('React Component Integration Tests', () => {
           scheduleNote: null,
           mapUrl: null,
           waiverUrl: null,
-          maxSiblingsPerRsvp: 3,
           rsvpManualClosed: false,
           maxChildren: 20,
           expectedInvites: 20,

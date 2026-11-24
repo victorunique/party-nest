@@ -37,6 +37,7 @@ test.describe('Party Nest v4.0 GA - Full Browser E2E Suite', () => {
     await page.getByTestId('variant-btn-dino').click();
     await expect(page.locator('#evt-sibling-policy option')).toHaveCount(2);
     await expect(page.locator('#evt-sibling-policy')).toHaveValue('siblings_welcome');
+    await expect(page.locator('#evt-max-siblings')).toHaveCount(0);
     await page.getByTestId('offset-btn-1440').click();
     await expect(page.getByTestId('effective-deadline-preview')).toContainText(
       'RSVPs will automatically close on'

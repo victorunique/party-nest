@@ -52,7 +52,6 @@ export interface PartyEvent {
   readonly mapUrl: string | null;
   readonly waiverUrl: string | null;
   readonly siblingPolicy: SiblingPolicy;
-  readonly maxSiblingsPerRsvp: number;
   readonly rsvpOffsetMinutes: number;
   readonly rsvpManualClosed: boolean;
   readonly maxChildren: number | null;
@@ -87,7 +86,6 @@ export interface CreateEventDto {
   readonly mapUrl?: string | null;
   readonly waiverUrl?: string | null;
   readonly siblingPolicy: SiblingPolicy;
-  readonly maxSiblingsPerRsvp?: number;
   readonly rsvpOffsetMinutes: number;
   readonly rsvpManualClosed?: boolean;
   readonly maxChildren?: number | null;
@@ -120,7 +118,6 @@ export interface PublicEventView {
   readonly mapUrl: string | null;
   readonly waiverUrl: string | null;
   readonly siblingPolicy: SiblingPolicy;
-  readonly maxSiblingsPerRsvp: number;
   readonly foodInfo: string | null;
   readonly importantInfo: string | null;
   readonly whatsappNumber: string | null;

@@ -157,7 +157,6 @@ describe('Worker API & D1 Integration Tests (AC-01 to AC-18)', () => {
         venueName: 'Airfield Estate',
         venueAddress: 'Dundrum, Dublin 14',
         siblingPolicy: 'siblings_welcome',
-        maxSiblingsPerRsvp: 2,
         rsvpOffsetMinutes: 180,
         maxChildren: 3,
         expectedInvites: 10,

@@ -221,7 +221,6 @@
    - **当政策为 `siblings_welcome`**：
      - 初始为 **0 行**（大多数家庭不带 Sibling 时无需额外操作），仅展示说明文案与 **`+ Add a sibling`** 按钮。
      - 当家长点击 `+ Add a sibling` 时，动态展开第 1 行 Sibling 姓名输入框（占位符 `Sibling's first name, e.g. Jack`），右侧配有 `✕ Remove` 按钮，提交后直接计入确认人数。
-     - 当已添加行数达到 `max_siblings_per_rsvp`（默认 3 人）时，`+ Add a sibling` 按钮置灰并提示 *"Maximum of {N} siblings per family"*。
 3. **主提交按钮实时人数预览**：
    - 当家长填写了 2 名受邀儿童 + 1 名随行 Sibling 时，底部主提交按钮文案实时动态显示为：**`Send RSVP (2 Invited + 1 Sibling)`**，让家长在点击前对填报人数一目了然，极大降低误填率。
 
