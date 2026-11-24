@@ -40,7 +40,7 @@ Organising a child's birthday party often involves handing out printed A6 invita
 - **Multi-Child & Multi-Sibling Name Collection**: Invited parents can dynamically add **1 or more invited children's first names** (e.g. twins) and **0 or more accompanying siblings' first names** according to the party's sibling policy (`Invited Children Only`, `Siblings Welcome`, or `Siblings Subject to Approval`).
 - **Simple One-Time Guest Submission + Full Host Editing**: Guests submit their RSVP in seconds without creating an account or managing edit tokens. If plans change, guests message the host via the on-page WhatsApp button, and the host can edit all fields of any RSVP directly in the Admin dashboard.
 - **Relative RSVP Deadline Offset & Read-Only Mode**: Configure deadlines relative to Party Start Time (`0` = no automatic deadline, `180` = 3h before, `1440` = 1d before, `4320` = 3d before, or custom hours). Once closed, the QR code link automatically switches to **Read-Only Mode** so parents can still check Drop-off / Collection times, venue address, map links, and download the `.ics` calendar entry on party day.
-- **Pure Private Invitation Experience**: The public invitation page (`/invite/:publicToken` and `/i/:publicToken`) carries no SaaS clutter and features a subtle footer credit: **`Crafted with care by Victor`**.
+- **Clean Private Invitation Experience**: The public invitation page (`/invite/:publicToken` and `/i/:publicToken`) carries no SaaS clutter and features a subtle responsive footer credit: **`Powered by Party Nest · Built by Victor`** on wide screens and **`Party Nest · Built by Victor`** on mobile.
 
 ---
 

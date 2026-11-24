@@ -69,7 +69,7 @@ test.describe('Party Nest v4.0 GA - Full Browser E2E Suite', () => {
     );
     await expect(page.getByText('Pizza and fresh fruit provided.')).toBeVisible();
     await expect(page.getByText('Please wear grip socks.')).toBeVisible();
-    await expect(page.getByText('Crafted with care by Victor')).toBeVisible();
+    await expect(page.getByText('Party Nest · Built by Victor', { exact: true })).toBeVisible();
 
     // 5. Invitee selects "Yes, we'll be there!", adds 2 invited children (twins) and 1 sibling
     await page.getByTestId('choice-accept').click();
@@ -135,7 +135,13 @@ test.describe('Party Nest v4.0 GA - Full Browser E2E Suite', () => {
       await page.goto('/sandbox');
 
       await expect(page.getByRole('heading', { name: 'Leo is turning 6!' })).toBeVisible();
-      await expect(page.getByText('Crafted with care by Victor')).toBeVisible();
+      if (vp.width < 640) {
+        await expect(page.getByText('Party Nest · Built by Victor', { exact: true })).toBeVisible();
+        await expect(page.getByText('Powered by Party Nest · Built by Victor', { exact: true })).toBeHidden();
+      } else {
+        await expect(page.getByText('Powered by Party Nest · Built by Victor', { exact: true })).toBeVisible();
+        await expect(page.getByText('Party Nest · Built by Victor', { exact: true })).toBeHidden();
+      }
 
       const hasHorizontalOverflow = await page.evaluate(() => {
         return document.documentElement.scrollWidth > window.innerWidth;

@@ -116,5 +116,10 @@ export function GuestWhatsappCard({ event }: { readonly event: PublicEventView }
 }
 
 export function GuestVictorFooter(): React.ReactElement {
-  return <footer className="py-6 text-center text-xs font-medium text-slate-500">{EN_GB_COPY.victorFooter}</footer>;
+  return (
+    <footer data-testid="guest-footer" className="py-6 text-center text-xs font-medium text-slate-500">
+      <span className="sm:hidden">{EN_GB_COPY.victorFooterMobile}</span>
+      <span className="hidden sm:inline">{EN_GB_COPY.victorFooterDesktop}</span>
+    </footer>
+  );
 }

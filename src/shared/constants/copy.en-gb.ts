@@ -41,5 +41,6 @@ export const EN_GB_COPY = {
   postSubmitChangeNotice:
     'Need to make a change to your RSVP? Please contact the host via WhatsApp or phone and they will update it for you.',
   contactWhatsappButton: 'Contact Host on WhatsApp',
-  victorFooter: 'Crafted with care by Victor'
+  victorFooterDesktop: 'Powered by Party Nest · Built by Victor',
+  victorFooterMobile: 'Party Nest · Built by Victor'
 } as const;

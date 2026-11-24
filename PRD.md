@@ -65,8 +65,9 @@
 
 ### 2.2 纯粹私人邀请体验与署名规范
 - **管理端 (`/admin/*`)**：使用 **Party Nest** 作为管理后台品牌名称。
-- **受邀端 (`/invite/:publicToken` 及 `/i/:publicToken`)**：保持 100% 纯粹、温馨的私人邀请函视觉，不突出工具品牌名；在页面底部页脚以精致低调的英式英文署名：
-  > **`Crafted with care by Victor`**（或 `Designed & built by Victor`）
+- **受邀端 (`/invite/:publicToken` 及 `/i/:publicToken`)**：保持纯粹、温馨的私人邀请函视觉，在页面底部页脚以精致低调的响应式英文署名（宽屏展示完整版，手机窄屏展示精简版）：
+  > - 宽屏 (`>= 640px`)：**`Powered by Party Nest · Built by Victor`**
+  > - 手机窄屏 (`< 640px`)：**`Party Nest · Built by Victor`**
 
 ### 2.3 简化提交流程与多儿童姓名动态录入
 - **一次提交闭环**：受邀家长选择 `Accept` 或 `Decline` 并提交后，直接看到确认页与日历添加入口。页面明确提示：*"Need to make a change after submitting? Please contact the host via WhatsApp."*
@@ -271,7 +272,7 @@ sequenceDiagram
      - **Important Information**：停车、防滑袜/着装等注意事项。
   6. **RSVP 交互区**：显示真实截止时间说明（或只读关闭提示）及 RSVP 表单。
   7. **Host 联系区**：若 `show_whatsapp = true` 且配置了号码，展示 Host 联系电话与 `Contact Host on WhatsApp` 按钮（预填礼貌问候语，如 `Hi! Regarding [Child]'s birthday party...`）。
-  8. **署名页脚 (Footer)**：页面最底部展示简洁优雅的署名：**`Crafted with care by Victor`**。
+  8. **署名页脚 (Footer)**：页面最底部展示简洁优雅的响应式署名（宽屏：**`Powered by Party Nest · Built by Victor`**；手机窄屏：**`Party Nest · Built by Victor`**）。
 - **搜索引擎屏蔽**：公开邀请页响应头与 HTML `<meta name="robots" content="noindex, nofollow, noarchive" />` 双重配置，且不列入 `sitemap.xml`。
 
 ### FR-08 | Guest RSVP 表单与一次提交规则
@@ -601,7 +602,7 @@ CREATE INDEX IF NOT EXISTS idx_admin_sessions_hash ON admin_sessions(token_hash)
 | **BR-12** | Guest 提交是一次性完成的，不提供 Guest 端自助修改功能；如需修改，Guest 通过邀请页上的电话/WhatsApp 联系 Host，由 Host 在 Admin 页面直接编辑该条 RSVP。 |
 | **BR-13** | 未设置 `expected_invites` 时，`Awaiting Replies` 显示为 `Unknown`，不虚构未回复人数。 |
 | **BR-14** | Admin 手动新增、编辑（含修改受邀儿童/Siblings 姓名列表与状态）、审批或删除 RSVP 后，统计看板立即实时反映最新聚合结果。 |
-| **BR-15** | Guest 与 Admin 页面均需完美适配 Desktop / Tablet / Mobile 三端视口，其中 Guest 页面严格执行 Mobile-first，并在页脚展示 `Crafted with care by Victor`。 |
+| **BR-15** | Guest 与 Admin 页面均需完美适配 Desktop / Tablet / Mobile 三端视口，其中 Guest 页面严格执行 Mobile-first，并在页脚响应式展示 `Powered by Party Nest · Built by Victor`（窄屏精简为 `Party Nest · Built by Victor`）。 |
 
 ### 14.2 GA 核心验收标准 (Acceptance Criteria)
 
@@ -622,7 +623,7 @@ CREATE INDEX IF NOT EXISTS idx_admin_sessions_hash ON admin_sessions(token_hash)
 | **AC-13** | 弱网下快速连续双击提交按钮 | 幂等键拦截重复点击，仅生成 1 条记录。 |
 | **AC-14** | Guest 通过 WhatsApp 联系 Host 请求修改后，Admin 在后台编辑该条 RSVP（增删儿童姓名、切换状态或修改留言） | 修改成功保存，统计看板中的 `Attending`、`Invited Children`、`Approved Siblings`、`Confirmed Children` 等指标立即精确同步。 |
 | **AC-15** | Guest 在邀请页或确认页点击 `Add to Calendar` | 正确下载标准 `.ics` 日历文件，包含准确的 UTC 起止时间、场馆地址以及 Drop-off / Collection 说明。 |
-| **AC-16** | 在 `320px`、`375px`、`390px`、`768px`、`1024px`、`1440px`、`1920px` 视口下运行 Playwright E2E 测试 | 所有断点下无任何横向滚动条溢出，按钮触控区达标，Guest 页面底部显示 `Crafted with care by Victor`。 |
+| **AC-16** | 在 `320px`、`375px`、`390px`、`768px`、`1024px`、`1440px`、`1920px` 视口下运行 Playwright E2E 测试 | 所有断点下无任何横向滚动条溢出，按钮触控区达标，Guest 页面底部按视口宽度展示对应署名。 |
 | **AC-17** | 导出 SVG/PNG 二维码并打印在 A6 尺寸卡片上，用 iOS 和 Android 手机原生相机扫码 | 1 秒内准确识别并跳转至对应的公开邀请页面。 |
 | **AC-18** | Admin 点击 `Regenerate Link` 并确认警告 | 生成新 `public_token`，旧二维码链接立即返回 404，已有 RSVP 数据保留在新链接活动下。 |
 
@@ -634,7 +635,7 @@ CREATE INDEX IF NOT EXISTS idx_admin_sessions_hash ON admin_sessions(token_hash)
 | :--- | :--- | :--- |
 | **Phase 1: 基础架构、D1 数据层与安全认证** | - Cloudflare Workers (with Static Assets) + Vite + React + TS + Tailwind CSS v4 工程初始化<br>- D1 Schema Migrations（`events`, `rsvps`, `admin_sessions`）与仓储层封装<br>- Admin Passcode 登录、Session Cookie 鉴权、限速与安全中间件 | - 单元测试与变异测试框架就绪<br>- AC-01, AC-02 验证通过 |
 | **Phase 2: 活动管理 CRUD、双主题系统与二维码中心** | - Event 创建、编辑、状态流转与重大变更提示<br>- Boys (5 款) / Girls (4 款) 主题 CSS Tokens 与原创 SVG 插图变体<br>- 实时手机仿真预览框<br>- 印刷级 SVG/PNG 二维码生成与 Token 轮换 | - 可创建并发布两个不同主题的独立生日派对<br>- AC-03, AC-04, AC-05, AC-17, AC-18 验证通过 |
-| **Phase 3: Guest 移动端邀请页、多儿童姓名表单与截止控制** | - Mobile-first 公开邀请页（高亮 Drop-off/Collection、地图、Waiver、`.ics` 日历导出、底部 `Crafted with care by Victor` 署名）<br>- Accept/Decline 表单、多受邀儿童姓名动态列表、多随行 Siblings 姓名动态列表、Turnstile 验证与幂等提交<br>- 相对时间截止 (`0/3h/1d/3d/Custom`) 与只读模式 | - 核心时间计算、多儿童人数校验与截止优先级单元测试覆盖率 ≥95%<br>- AC-06 至 AC-13, AC-15 验证通过 |
+| **Phase 3: Guest 移动端邀请页、多儿童姓名表单与截止控制** | - Mobile-first 公开邀请页（高亮 Drop-off/Collection、地图、Waiver、`.ics` 日历导出、底部响应式 `Party Nest · Built by Victor` 署名）<br>- Accept/Decline 表单、多受邀儿童姓名动态列表、多随行 Siblings 姓名动态列表、Turnstile 验证与幂等提交<br>- 相对时间截止 (`0/3h/1d/3d/Custom`) 与只读模式 | - 核心时间计算、多儿童人数校验与截止优先级单元测试覆盖率 ≥95%<br>- AC-06 至 AC-13, AC-15 验证通过 |
 | **Phase 4: Admin 实时看板、全权编辑与全视口 E2E 验收** | - Admin RSVP 实时统计看板、儿童姓名汇总表、Sibling 审批、Admin 对已提交 RSVP 的全字段编辑、WhatsApp 手动补录、CSV 导出与 PII 清理<br>- Playwright 7 个标准视口响应式 E2E 测试与 GA 质量审计报告 | - AC-14, AC-16 及全部质量门禁（覆盖率 ≥90%，变异得分 ≥85%，0 警告）通过<br>- 产出完整 `README.md` 与 Quality Gauntlet Audit Report |
 
 ---
@@ -658,4 +659,4 @@ CREATE INDEX IF NOT EXISTS idx_admin_sessions_hash ON admin_sessions(token_hash)
 | **只读模式** | 已截止 / 已满员 | - 已截止：`Online RSVPs are now closed. You can still view all the party details on this page. If your plans have changed, please contact the host via WhatsApp.`<br>- 已满员：`We have reached the maximum number of children for this venue. Please contact the host directly if you need assistance.` |
 | **提交成功页** | Accept / Decline 反馈与修改提示 | - Accept: `Yay! We've received your RSVP and can't wait to celebrate with {InvitedChildrenNames}!`<br>- Decline: `Thank you for letting us know. We'll miss {InvitedChildrenNames} and hope to catch up soon!`<br>- 修改指引：`Need to make a change to your RSVP? Please contact the host via WhatsApp or phone and they will update it for you.` |
 | **联系方式** | WhatsApp 按钮 | `Contact Host on WhatsApp` |
-| **邀请页页脚** | 开发者署名 | `Crafted with care by Victor` |
+| **邀请页页脚** | 开发者署名（宽屏 / 窄屏） | `Powered by Party Nest · Built by Victor` / `Party Nest · Built by Victor` |

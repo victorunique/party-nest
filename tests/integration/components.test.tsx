@@ -92,7 +92,8 @@ describe('React Component Integration Tests', () => {
     expect(screen.getByText('Leo is turning 6!')).toBeInTheDocument();
     expect(screen.getByTestId('dropoff-card')).toHaveTextContent('13:50');
     expect(screen.getByTestId('collection-card')).toHaveTextContent('16:00');
-    expect(screen.getByText('Crafted with care by Victor')).toBeInTheDocument();
+    expect(screen.getByTestId('guest-footer')).toHaveTextContent('Powered by Party Nest · Built by Victor');
+    expect(screen.getByTestId('guest-footer')).toHaveTextContent('Party Nest · Built by Victor');
 
     // Select Accept
     fireEvent.click(screen.getByTestId('choice-accept'));

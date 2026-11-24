@@ -25,7 +25,7 @@
 ## 01. 设计哲学与体验原则
 
 1. **双面视觉人格 (Dual Visual Persona)**：
-   - **Guest 受邀端 (`/invite/:publicToken` & `/i/:publicToken`)**：呈现如同一张精美的定制电子邀请卡。温暖、欢快、零工具感，不展示任何管理导航或“Party Nest”品牌标识，仅在页脚保留一行精致低调的署名 **`Crafted with care by Victor`**。
+   - **Guest 受邀端 (`/invite/:publicToken` & `/i/:publicToken`)**：呈现如同一张精美的定制电子邀请卡。温暖、欢快、零工具感，仅在页脚保留一行精致低调的响应式署名（宽屏：**`Powered by Party Nest · Built by Victor`**；手机窄屏：**`Party Nest · Built by Victor`**）。
    - **Admin 管理端 (`/admin/*`)**：采用现代、清爽的高对比度 SaaS 工作台风格（Slate / Indigo 中性专业配色），突出数据可读性、一键审批效率与移动端/桌面端全字段快速编辑体验。
 2. **3 秒首屏黄金法则 (3-Second Above-the-Fold Rule)**：
    - 受邀家长用手机扫纸质邀请卡二维码后，在 `375×667` 首屏内无需滚动即可一眼获取 4 个最核心信息：**谁的几岁生日**、**哪一天 (Party Date)**、**接送时间 (Drop-off & Collection Time)**、**在哪里 (Venue Name)**。
@@ -115,7 +115,7 @@
 | **Time Highlight**| `1.375rem` (`22px`) | `1.25` | `700 (Bold)` | `Drop-off Time` 与 `Collection Time` 时间数字 |
 | **Body / Input** | `1rem` (`16px`) | `1.5` | `400 / 500` | 正文与**所有移动端表单输入框**（`16px` 严防 iOS Safari 聚焦时自动放大页面） |
 | **Label / Badge** | `0.875rem` (`14px`) | `1.4` | `600 (SemiBold)` | 表单 Label、儿童姓名 Badge、状态胶囊 |
-| **Caption / Footer**| `0.75rem` (`12px`) | `1.5` | `500 (Medium)` | 辅助提示与页脚 `Crafted with care by Victor` |
+| **Caption / Footer**| `0.75rem` (`12px`) | `1.5` | `500 (Medium)` | 辅助提示与页脚 `Powered by Party Nest · Built by Victor`（窄屏 `Party Nest · Built by Victor`） |
 
 ### 4.2 响应式断点与容器规范
 
@@ -203,7 +203,7 @@
 |  Host Contact: +353 87 123 4567                       |
 |  [ 💬 Contact Host on WhatsApp                     ]  |
 +-------------------------------------------------------+
-|             Crafted with care by Victor               |
+|               Party Nest · Built by Victor              |
 +-------------------------------------------------------+
 ```
 
@@ -367,7 +367,7 @@
 | :--- | :--- | :--- |
 | **`320 × 568`** | iPhone SE (1st Gen) / 超窄小屏手机 | `document.documentElement.scrollWidth <= 320`（零横向溢出）；Drop-off 与 Collection 时间卡片不截断；动态添加的孩子姓名输入框与 `Remove` 按钮不挤压变形。 |
 | **`375 × 667`** | iPhone SE / 标准移动视口 | 首屏无需滚动即可看清寿星名字、年龄、日期与接送时间；Accept/Decline 按钮高度 `≥ 48px`。 |
-| **`390 × 844`** | iPhone 14 / 15 / 16 标准屏 | 9 款主题 SVG 插图比例协调；底部 `Crafted with care by Victor` 署名居中优雅，与 WhatsApp 按钮间距充足。 |
+| **`390 × 844`** | iPhone 14 / 15 / 16 标准屏 | 9 款主题 SVG 插图比例协调；底部 `Party Nest · Built by Victor` 署名居中优雅，与 WhatsApp 按钮间距充足。 |
 | **`768 × 1024`** | iPad Mini / iPad 竖屏 | 邀请函卡片居中（宽度 `600px`），四周露出柔和主题渐变衬底；Admin 看板统计卡片呈 2×2 或 4 列整齐网格。 |
 | **`1024 × 768`** | iPad 横屏 / 小尺寸笔记本 | Guest 页面平滑切换为左右双栏布局（左栏活动详情，右栏 RSVP 表单）；Admin 编辑器展示右侧实时手机预览框。 |
 | **`1440 × 900`** | 标准 MacBook / 桌面显示器 | 双栏布局呼吸感充足，最大容器宽度锁定在 `1040px`（Guest）与 `1280px`（Admin），不出现过度拉伸的超长文本行。 |
