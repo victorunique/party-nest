@@ -9,7 +9,7 @@ export const EN_GB_COPY = {
   dropOffLabel: 'Drop-off Time',
   collectionLabel: 'Collection Time',
   partyHoursLabel: 'Party Hours',
-  addToCalendarButton: 'Add to Phone Calendar (.ics)',
+  addToCalendarButton: 'Add to Calendar (.ics)',
   openInMapsButton: 'Open in Maps',
   completeWaiverButton: 'Complete Venue Waiver',
   foodAndDrinksHeading: 'Food & Drinks',

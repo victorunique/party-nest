@@ -150,7 +150,7 @@
 |  |     13:50             | |     16:00             |  |
 |  +-----------------------+ +-----------------------+  |
 |  "Please arrive 10 mins early for grip socks."        |
-|  [ 🗓️ Add to Phone Calendar (.ics)                 ]  |
+|  [ 🗓️ Add to Calendar (.ics)                       ]  |
 +-------------------------------------------------------+
 |  📍 VENUE & DIRECTIONS                                |
 |  Jump Zone Sandyford                                  |
@@ -244,7 +244,7 @@
 |  | • Parent / Guardian: Sarah O'Connor             |  |
 |  +-------------------------------------------------+  |
 |                                                       |
-|  [ 🗓️ Add Party to Phone Calendar (.ics)           ]  |
+|  [ 🗓️ Add to Calendar (.ics)                         ]  |
 |                                                       |
 |  ℹ️ Need to make a change later?                      |
 |  Online RSVPs cannot be edited directly once sent.    |

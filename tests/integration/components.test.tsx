@@ -93,6 +93,7 @@ describe('React Component Integration Tests', () => {
     expect(screen.getByTestId('dropoff-card')).toHaveTextContent('13:50');
     expect(screen.getByTestId('collection-card')).toHaveTextContent('16:00');
     expect(screen.getByTestId('guest-footer')).toHaveTextContent('Powered by Party Nest · Built by Victor');
+    expect(screen.getByRole('link', { name: 'Add to Calendar (.ics)' })).toBeInTheDocument();
     expect(screen.getByTestId('guest-footer')).toHaveTextContent('Party Nest · Built by Victor');
 
     // Select Accept
