@@ -1,14 +1,12 @@
 import type {
   EventStatsSummary,
-  RsvpStatus,
-  SiblingApprovalStatus
+  RsvpStatus
 } from '../../shared/types/rsvp.types';
 
 export interface RsvpRecordForStats {
   readonly status: RsvpStatus;
   readonly invitedChildren: readonly string[];
   readonly siblings: readonly string[];
-  readonly siblingStatus: SiblingApprovalStatus;
 }
 
 export interface StatsCalculationInput {
@@ -25,10 +23,8 @@ function collectConfirmedNames(rsvps: readonly RsvpRecordForStats[]): readonly s
     for (const child of rsvp.invitedChildren) {
       names.push(child);
     }
-    if (rsvp.siblingStatus === 'approved') {
-      for (const sib of rsvp.siblings) {
-        names.push(`${sib} (Sibling)`);
-      }
+    for (const sib of rsvp.siblings) {
+      names.push(`${sib} (Sibling)`);
     }
   }
   return names.sort((a, b) => a.localeCompare(b, 'en-GB'));
@@ -36,26 +32,20 @@ function collectConfirmedNames(rsvps: readonly RsvpRecordForStats[]): readonly s
 
 function countChildTotals(rsvps: readonly RsvpRecordForStats[]): {
   readonly invitedChildrenCount: number;
-  readonly approvedSiblingsCount: number;
-  readonly pendingSiblingsCount: number;
+  readonly siblingsCount: number;
 } {
   let invitedChildrenCount = 0;
-  let approvedSiblingsCount = 0;
-  let pendingSiblingsCount = 0;
+  let siblingsCount = 0;
 
   for (const rsvp of rsvps) {
     if (rsvp.status !== 'attending') {
       continue;
     }
     invitedChildrenCount += rsvp.invitedChildren.length;
-    if (rsvp.siblingStatus === 'approved') {
-      approvedSiblingsCount += rsvp.siblings.length;
-    } else if (rsvp.siblingStatus === 'pending') {
-      pendingSiblingsCount += rsvp.siblings.length;
-    }
+    siblingsCount += rsvp.siblings.length;
   }
 
-  return { invitedChildrenCount, approvedSiblingsCount, pendingSiblingsCount };
+  return { invitedChildrenCount, siblingsCount };
 }
 
 export function calculateEventStats(input: StatsCalculationInput): EventStatsSummary {
@@ -63,7 +53,7 @@ export function calculateEventStats(input: StatsCalculationInput): EventStatsSum
   const attendingFamilies = input.rsvps.filter((r) => r.status === 'attending').length;
   const declinedFamilies = totalResponses - attendingFamilies;
   const counts = countChildTotals(input.rsvps);
-  const totalConfirmedChildren = counts.invitedChildrenCount + counts.approvedSiblingsCount;
+  const totalConfirmedChildren = counts.invitedChildrenCount + counts.siblingsCount;
   const awaitingReplies =
     input.expectedInvites === null
       ? null
@@ -74,8 +64,7 @@ export function calculateEventStats(input: StatsCalculationInput): EventStatsSum
     attendingFamilies,
     declinedFamilies,
     invitedChildrenCount: counts.invitedChildrenCount,
-    approvedSiblingsCount: counts.approvedSiblingsCount,
-    pendingSiblingsCount: counts.pendingSiblingsCount,
+    siblingsCount: counts.siblingsCount,
     totalConfirmedChildren,
     awaitingReplies,
     confirmedChildrenNames: collectConfirmedNames(input.rsvps)

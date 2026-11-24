@@ -73,7 +73,7 @@
 - **一次提交闭环**：受邀家长选择 `Accept` 或 `Decline` 并提交后，直接看到确认页与日历添加入口。页面明确提示：*"Need to make a change after submitting? Please contact the host via WhatsApp."*
 - **多受邀儿童与多随行 Siblings 姓名数组**：
   - **Invited Children**：默认提供 1 个必填姓名输入框，同时提供 `+ Add another invited child` 按钮（满足双胞胎或同家庭多名孩子同时受邀的场景），保存为姓名数组 `invited_children: string[]`。
-  - **Siblings**：当活动允许或需审批随行兄弟姐妹时，家长可点击 `+ Add a sibling` 动态添加随行兄弟姐妹的名字，保存为姓名数组 `siblings: string[]`，人数由数组长度自动精确得出。
+  - **Siblings**：当活动允许随行兄弟姐妹（`siblings_welcome`）时，家长可点击 `+ Add a sibling` 动态添加随行兄弟姐妹的名字，保存为姓名数组 `siblings: string[]`，人数由数组长度自动精确得出并直接计入确认人数。
 
 ---
 
@@ -83,7 +83,7 @@
 
 | 角色 | 身份说明 | 权限与核心诉求 |
 | :--- | :--- | :--- |
-| **Admin / Host** | 派对组织者（唯一管理员） | 通过 Passcode 登录；创建、编辑、发布、关闭、取消、归档历年派对活动；下载印刷级二维码；实时查看统计看板、查看每位受邀儿童与随行 Sibling 的名字、审批 Siblings、代录或修改 Guest 的 RSVP 内容、导出 CSV 名单。 |
+| **Admin / Host** | 派对组织者（唯一管理员） | 通过 Passcode 登录；创建、编辑、发布、关闭、取消、归档历年派对活动；下载印刷级二维码；实时查看统计看板、查看每位受邀儿童与随行 Sibling 的名字、代录或修改 Guest 的 RSVP 内容、导出 CSV 名单。 |
 | **Guest Parent / Guardian** | 受邀儿童的家长或监护人 | 免注册登录；通过扫描纸质邀请卡二维码或点击专属链接访问单个活动；查看派对时间地点与注意事项；一键添加日历；在截止前提交 RSVP（填写参加的受邀儿童姓名、随行 Siblings 姓名、家长姓名、联系方式与留言）；如需修改则点击 WhatsApp 联系 Host。 |
 | **System** | Cloudflare Worker + D1 服务端 | 服务端鉴权、Turnstile 防刷校验、活动状态与截止时间原子校验、D1 事务一致性保障、实时统计聚合、过期个人数据清理。 |
 
@@ -108,7 +108,7 @@ sequenceDiagram
     Guest->>System: 9. 选择 Yes/No，填写受邀儿童姓名(可多个)、随行 Siblings 姓名(可多个)、家长姓名与留言
     System->>System: 10. 校验 Turnstile + 截止时间 + 容量上限，原子写入 D1
     System-->>Guest: 11. 返回提交成功确认页（提供一键添加到手机日历 & WhatsApp 联系修改提示）
-    Admin->>System: 12. 在 Admin 页面实时查看最新 RSVP 统计、儿童姓名清单、审批 Siblings 或手动修改记录
+    Admin->>System: 12. 在 Admin 页面实时查看最新 RSVP 统计、儿童姓名清单或手动修改记录
     Note over System,Guest: 到达 Effective Deadline (或 Admin 手动关闭 RSVP)
     Guest->>System: 13. 再次扫码访问邀请页
     System-->>Guest: 14. 展示 Read-only 只读模式（隐藏表单，保留时间/地点/地图/日历/WhatsApp联系）
@@ -173,7 +173,7 @@ sequenceDiagram
   - 按活动日期倒序及状态分组（Active / Upcoming、Drafts、Past & Archived）列出所有 Birthday Events。
   - 每张活动卡片展示：活动标题（如 *Leo's 6th Birthday Party*）、寿星名字与年龄、派对日期与时间、所选主题标签（Boys / Girls 及插图变体）、当前活动状态徽章（Draft / Published / Cancelled / Completed / Archived）及 RSVP 开放状态（Open / Closed）。
 - **核心指标速览**：
-  - 在列表卡片上直接展示该活动的 4 个核心数字：**Attending Families（已接受家庭数）**、**Declined Families（已拒绝家庭数）**、**Confirmed Children（确认到场儿童总数，含全部受邀儿童与已批准 Siblings）**、**Pending Siblings（待审批兄弟姐妹人数）**。
+  - 在列表卡片上直接展示该活动的 4 个核心数字：**Attending（已接受家庭数）**、**Declined（已拒绝家庭数）**、**Children（确认到场儿童总数，含全部受邀儿童与随行 Siblings）**、**Siblings（随行兄弟姐妹人数）**。
 - **快捷操作栏**：
   - 支持 `Create a Birthday Party`、`Edit & View RSVPs`、`Preview Guest Page`、`Copy Invitation Link`、`Download QR Code`、`Archive`。
   - 支持按活动名称、年份或状态快速搜索与筛选。
@@ -211,8 +211,8 @@ sequenceDiagram
 | | Venue Address | `venue_address` | 必填 | 多行文本，1-300 字符，含 Postcode / Eircode |
 | | Google/Apple Map Link | `map_url` | 可选 | 合法 `https://` URL，移动端一键唤起地图导航 |
 | | Venue Waiver Link | `waiver_url` | 可选 | 合法 `https://` URL（蹦床馆/室内游乐场常需家长提前签署电子免责协议） |
-| **活动政策与容量** | Sibling Policy | `sibling_policy` | 必填 | 枚举：`invited_only` \| `siblings_welcome` \| `siblings_approval` |
-| | Max Siblings Per Family| `max_siblings_per_rsvp`| 可选 | 整数，默认 `3`（当允许或需审批 Siblings 时限制单家庭可添加的随行兄弟姐妹上限） |
+| **活动政策与容量** | Sibling Policy | `sibling_policy` | 必填 | 枚举：`invited_only` \| `siblings_welcome`（默认 `siblings_welcome`） |
+| | Max Siblings Per Family| `max_siblings_per_rsvp`| 可选 | 整数，默认 `3`（当政策为 `siblings_welcome` 时限制单家庭可添加的随行兄弟姐妹上限） |
 | | RSVP Deadline Offset | `rsvp_offset_minutes` | 必填 | 非负整数（单位：分钟），`0` 代表无自动时间截止 |
 | | Manual RSVP Closed | `rsvp_manual_closed` | 必填 | 布尔值 (`0` 或 `1`)，默认 `0` |
 | | Maximum Children | `max_children` | 可选 | 正整数（null 表示不设硬性上限；设置后按 Confirmed Children 控制容量） |
@@ -284,8 +284,8 @@ sequenceDiagram
 | **首屏意向选择** | Attendance Choice | 必填 | 两个大尺寸高对比度按钮：<br>- `Yes, we'll be there!` (`attending`)<br>- `Sorry, we can't make it` (`declined`) |
 | **当选择 `Yes` (Accept)** | **Invited Child's First Name(s)** | 必填（可多个） | 动态姓名输入列表 `invited_children_names: string[]`：<br>- 默认展示 1 个输入框（必填，1-50 字符）<br>- 下方提供 `+ Add another invited child` 按钮（最多可添加 5 名同家庭受邀儿童，每行可删除），确保每个受邀孩子都有明确名字，受邀儿童人数 `invited_child_count = 数组长度`。 |
 | | **Parent / Guardian's Name** | 必填 | 文本输入，1-80 字符。 |
-| | **Accompanying Sibling(s) Name(s)** | 条件显示（可多个） | 动态姓名输入列表 `sibling_names: string[]`，取决于 `Sibling Policy`：<br>- `invited_only`：不显示输入框，提示 *"Please note this party is for invited children only."*<br>- `siblings_welcome`：提供 `+ Add a sibling` 按钮，每添加一行输入 1 名随行兄弟姐妹的 First Name（上限受 `max_siblings_per_rsvp` 控制），直接计入确认人数。<br>- `siblings_approval`：提供 `+ Add a sibling (subject to approval)` 按钮，输入随行兄弟姐妹 First Name，标注 *"Subject to host approval"*，计入待审批队列。<br>- 随行兄弟姐妹人数 `sibling_count = 数组长度`。 |
-| | **Mobile Number (Optional)** | 可选 | `type="tel"`，`inputmode="tel"`，0-30 字符，方便 Host 在紧急情况或审批 Sibling 时联系。 |
+| | **Accompanying Sibling(s) Name(s)** | 条件显示（可多个） | 动态姓名输入列表 `sibling_names: string[]`，取决于 `Sibling Policy`：<br>- `invited_only`：不显示输入框，提示 *"Please note this party is for invited children only."*<br>- `siblings_welcome`：提供 `+ Add a sibling` 按钮，每添加一行输入 1 名随行兄弟姐妹的 First Name（上限受 `max_siblings_per_rsvp` 控制），直接计入确认人数。<br>- 随行兄弟姐妹人数 `sibling_count = 数组长度`。 |
+| | **Mobile Number (Optional)** | 可选 | `type="tel"`，`inputmode="tel"`，0-30 字符，方便 Host 在紧急情况时联系。 |
 | | **Message to the Host (Optional)** | 可选 | 多行文本，0-500 字符（如祝福语、接送备注等）。 |
 | **当选择 `No` (Decline)**| **Invited Child's First Name(s)** | 必填（可多个） | 默认展示 1 个受邀儿童姓名输入框（同样支持 `+ Add another invited child`），不展示 Siblings 字段。 |
 | | **Parent / Guardian's Name** | 必填 | 文本输入，1-80 字符。 |
@@ -346,7 +346,7 @@ Admin 为每个 Event 配置相对于 **Party Start Time (`party_start_at`)** �
 
 | 设备层级 | 参考视口宽度 | Guest 邀请页 (`/invite/:publicToken`) | Admin 管理后台 (`/admin/*`) |
 | :--- | :--- | :--- | :--- |
-| **Mobile (核心基准)** | `320px - 767px` | **严格 Mobile-first 单列流式布局**；Hero 插图紧凑展示；Drop-off/Collection 并排醒目卡片；Accept/Decline 按钮高度 `≥ 48px` 全宽易点；动态添加儿童/Sibling 姓名行清晰易操作；输入框 `font-size: 16px` 防止 iOS 自动缩放。 | 顶部紧凑导航栏 + 2×2 网格统计指标卡 + 活动/RSVP 卡片式列表（支持直接在手机端点击编辑 Guest 回复或审批 Sibling）；底部固定保存栏。 |
+| **Mobile (核心基准)** | `320px - 767px` | **严格 Mobile-first 单列流式布局**；Hero 插图紧凑展示；Drop-off/Collection 并排醒目卡片；Accept/Decline 按钮高度 `≥ 48px` 全宽易点；动态添加儿童/Sibling 姓名行清晰易操作；输入框 `font-size: 16px` 防止 iOS 自动缩放。 | 顶部紧凑导航栏 + 统计指标卡 + 活动/RSVP 卡片式列表（支持直接在手机端点击编辑 Guest 回复）；底部固定保存栏。 |
 | **Tablet** | `768px - 1023px` | 居中卡片容器（最大宽度 `640px`），周围展示柔和主题背景装饰；时间与场地信息适度双列排布，完美兼容 iPad 横竖屏。 | 四列统计卡；活动编辑器与手机实时预览支持切换或分栏；RSVP 列表采用自适应卡片或紧凑表格。 |
 | **Desktop** | `≥ 1024px` | 居中精致邀请函布局（容器宽度 `960px - 1120px`）：左侧为 Sticky 主题主视觉与时间地点详情，右侧为独立悬浮的 RSVP 响应卡片。 | 左侧/顶部清晰导航 + 顶部数据看板 + 完整多功能数据表格；活动编辑页采用“左侧表单 + 右侧 375px 手机实时仿真预览框”双栏同屏布局。 |
 
@@ -373,25 +373,24 @@ Admin 为每个 Event 配置相对于 **Party Start Time (`party_start_at`)** �
 | | **Attending Families** | `status = 'attending'` 的家庭回复记录数。 |
 | | **Declined Families** | `status = 'declined'` 的家庭回复记录数。 |
 | **实际儿童人数** | **Invited Children** | 所有 `status = 'attending'` 记录中 `invited_children_json` 数组的儿童总人数（即 `SUM(invited_child_count)`）。 |
-| | **Approved Siblings** | 当政策为 `siblings_welcome` 时，等于 Attending 记录的 `sibling_count` 之和；当政策为 `siblings_approval` 时，仅统计 `sibling_status = 'approved'` 的 `sibling_count` 之和。 |
-| | **Total Confirmed Children** | **`Invited Children + Approved Siblings`**（此数字为预订场馆餐饮与对比 `max_children` 容量上限的唯一权威人数）。 |
-| **待办与留言** | **Pending Sibling Requests** | `status = 'attending'` 且 `sibling_count > 0` 且 `sibling_status = 'pending'` 的待审批兄弟姐妹总人数（高亮提醒 Admin 一键 Approve / Decline）。 |
-| | **Recent Messages** | 附带非空 `message` 的 RSVP 留言流，按提交时间倒序展示。 |
+| | **Siblings** | 当政策为 `siblings_welcome` 时，等于 Attending 记录的 `sibling_count` 之和，直接计入 `Confirmed Children`。 |
+| | **Total Confirmed Children** | **`Invited Children + Siblings`**（此数字为预订场馆餐饮与对比 `max_children` 容量上限的唯一权威人数）。 |
+| **留言** | **Recent Messages** | 附带非空 `message` 的 RSVP 留言流，按提交时间倒序展示。 |
 | **邀请缺口** | **Awaiting Replies** | 若 Admin 未配置“预计邀请家庭总数 (`expected_invites`)”，默认显示 `Unknown`（绝不虚构未回复数）；若选填了预计邀请数，则显示 `max(0, expected_invites - Total Responses)`。 |
 
 #### 2. 名单展示、Admin 全字段修改与线下补录功能
 - **清晰的儿童姓名标签展示**：
-  - 在 RSVP 列表的每一行/卡片中，以直观的 Badge 标签分别展示 **Invited Children Names**（如 `[Leo]`, `[Mia]`）与 **Sibling Names**（如 `[ Noah (Approved) ]` 或 `[ Sam (Pending Approval) ]`），同时支持一键展开“All Confirmed Children Name List（全部确认到场儿童姓名总表）”方便派对当天签到点名。
+  - 在 RSVP 列表的每一行/卡片中，以直观的 Badge 标签分别展示 **Invited Children Names**（如 `[Leo]`, `[Mia]`）与 **Sibling Names**（如 `[Noah]`, `[Sam]`），同时支持一键查看“Confirmed Children Roll-Call（全部确认到场儿童姓名总表）”方便派对当天签到点名。
 - **Admin 全字段编辑能力 (Host Edit on Behalf of Guest)**：
   - 当 Guest 通过 WhatsApp 联系 Host 请求修改回复（如临时去不了、增减随行 Sibling、改名字或补充备注）时，Admin 点击该条 RSVP 的 `Edit` 按钮即可在弹窗中修改全部字段：
     - 切换 `Attending` / `Declined` 状态
     - 增删或修改 **Invited Children 姓名列表**
-    - 增删或修改 **Siblings 姓名列表** 及审批状态（`Approved` / `Pending` / `Declined`）
+    - 增删或修改 **Siblings 姓名列表**
     - 修改家长姓名、联系电话与留言
   - 保存后看板全部统计指标立即实时重算。
 - **手动录入 (Add Manual RSVP)**：
   - Admin 点击 `Add Manual RSVP` 可直接代录通过 WhatsApp 口头回复的家庭（`source` 标记为 `'admin_manual'`，区别于线上扫码 `'web_public'`）。
-- **多维检索与筛选**：支持按任意受邀儿童姓名、Sibling 姓名或家长姓名实时搜索；按状态（All / Attending / Declined / Pending Siblings / Has Message）筛选；支持删除误填或重复提交的记录。
+- **多维检索与管理**：支持按任意受邀儿童姓名、Sibling 姓名或家长姓名实时搜索；支持编辑或删除误填与重复提交的记录。
 - **自动实时刷新机制**：Admin 处于看板页面时，页面在初次加载、浏览器标签页重新获得焦点（`visibilitychange` / `focus`）时立即刷新，并在前台保持每 **15-20 秒** 轻量轮询一次，同时提供 `Refresh Now` 手动刷新按钮与“Last updated: just now”时间戳。
 - **合规 CSV 导出**：支持一键导出当前活动的 RSVP 名单（含所有受邀儿童姓名、Sibling 姓名、状态、家长姓名、电话、留言）为 UTF-8 CSV 文件，导出时提示仅用于派对组织并在活动结束后妥善删除。
 
@@ -501,9 +500,9 @@ CREATE INDEX IF NOT EXISTS idx_admin_sessions_hash ON admin_sessions(token_hash)
 | `POST /api/admin/events/:id/rotate-token` | 轮换公开邀请 Token | Body: `{ confirmInvalidatePrintedQr: true }` -> 生成新 `public_token` |
 | `POST /api/admin/events/:id/purge-pii` | 匿名化/清理已结束活动的个人数据 | 将该活动下 `rsvps` 中的儿童姓名、家长姓名、联系方式与留言脱敏，仅保留人数统计 |
 | `GET /api/admin/events/:id/stats` | 获取单个活动实时聚合统计 | 返回 `FR-12` 定义的完整统计指标组 |
-| `GET /api/admin/events/:id/rsvps` | 获取该活动下 RSVP 名单与留言 | 支持 `?search=&status=&siblingStatus=` 过滤，严格限定 `WHERE event_id = :id` |
-| `POST /api/admin/events/:id/rsvps` | Admin 手动新增/补录回复 | Body: `{ invitedChildren: string[], parentName, status, siblings: string[], siblingStatus, contact?, message? }` |
-| `PATCH /api/admin/rsvps/:rsvpId` | Admin 修改 Guest 回复或审批 Siblings | Body: 支持修改 `invitedChildren`、`siblings`、`siblingStatus`、`status`、`parentName`、`contact`、`message` |
+| `GET /api/admin/events/:id/rsvps` | 获取该活动下 RSVP 名单与留言 | 严格限定 `WHERE event_id = :id` |
+| `POST /api/admin/events/:id/rsvps` | Admin 手动新增/补录回复 | Body: `{ invitedChildren: string[], parentName, status, siblings: string[], contact?, message? }` |
+| `PATCH /api/admin/rsvps/:rsvpId` | Admin 修改 Guest 回复 | Body: 支持修改 `invitedChildren`、`siblings`、`status`、`parentName`、`contact`、`message` |
 | `DELETE /api/admin/rsvps/:rsvpId` | 删除错误或重复的 RSVP 记录 | 物理删除对应记录并实时重算统计 |
 
 #### B. Public 宾客端 API（严格的字段白名单过滤与速率限制）
@@ -598,10 +597,10 @@ CREATE INDEX IF NOT EXISTS idx_admin_sessions_hash ON admin_sessions(token_hash)
 | **BR-08** | 截止判定优先级：`Event 非 Published` > `Admin 手动关闭 (rsvp_manual_closed)` > `Offset 时间到期` > `容量已满`。 |
 | **BR-09** | RSVP 截止后，Guest 扫码进入 **只读模式 (Read-Only Mode)**，仍能查看日期、Drop-off/Collection 时间、地址、地图、注意事项并下载 `.ics` 日历。 |
 | **BR-10** | Guest 表单支持添加 1 个或多个受邀儿童名字（`invited_children`），以及在政策允许时添加 0 个或多个随行 Siblings 名字（`siblings`）。 |
-| **BR-11** | 当 `Sibling Policy` 为 `siblings_approval` 时，新提交的 Siblings 状态为 `pending`，在 Admin 批准前不得计入 `Confirmed Children`。 |
+| **BR-11** | 当 `Sibling Policy` 为 `siblings_welcome` 时，Attending 提交的 Siblings 直接计入 `Confirmed Children` 与容量扣减；当为 `invited_only` 时，拒绝携带 Siblings 的公开提交。 |
 | **BR-12** | Guest 提交是一次性完成的，不提供 Guest 端自助修改功能；如需修改，Guest 通过邀请页上的电话/WhatsApp 联系 Host，由 Host 在 Admin 页面直接编辑该条 RSVP。 |
 | **BR-13** | 未设置 `expected_invites` 时，`Awaiting Replies` 显示为 `Unknown`，不虚构未回复人数。 |
-| **BR-14** | Admin 手动新增、编辑（含修改受邀儿童/Siblings 姓名列表与状态）、审批或删除 RSVP 后，统计看板立即实时反映最新聚合结果。 |
+| **BR-14** | Admin 手动新增、编辑（含修改受邀儿童/Siblings 姓名列表与状态）或删除 RSVP 后，统计看板立即实时反映最新聚合结果。 |
 | **BR-15** | Guest 与 Admin 页面均需完美适配 Desktop / Tablet / Mobile 三端视口，其中 Guest 页面严格执行 Mobile-first，并在页脚响应式展示 `Powered by Party Nest · Built by Victor`（窄屏精简为 `Party Nest · Built by Victor`）。 |
 
 ### 14.2 GA 核心验收标准 (Acceptance Criteria)
@@ -614,7 +613,7 @@ CREATE INDEX IF NOT EXISTS idx_admin_sessions_hash ON admin_sessions(token_hash)
 | **AC-04** | 在活动中切换 Boys / Girls 主题及不同插图变体 | Guest 页面配色、背景与主题插图即时更新，所有活动文案、时间与已收集的 RSVP 数据完好无损。 |
 | **AC-05** | 修改已 Published 活动的场地地址与 Drop-off 时间 | 原 `public_token` 与已下载的二维码保持不变，Guest 刷新页面立即看到更新后的时间与地址（若勾选重大变更则显示置顶提示横幅）。 |
 | **AC-06** | Guest 使用手机扫码提交 `Accept`，添加 2 名受邀儿童名字（如双胞胎）与 1 名随行 Sibling 名字 | 数据准确写入对应 Event；`invited_child_count = 2`，`sibling_count = 1`，后台清晰显示 3 个孩子的名字；成功页提供 `.ics` 日历下载及联系 Host 修改的提示。 |
-| **AC-07** | 活动设为 `Siblings Subject to Approval`，Guest 提交 1 名受邀儿童 (`Leo`) + 2 名 Siblings (`Mia`, `Noah`) | `Invited Children` +1，`Confirmed Children` 仅 +1，`Pending Sibling Requests` 显示 2；待 Admin 在后台点击 Approve 后，`Confirmed Children` 变为 +3。 |
+| **AC-07** | 活动设为 `Siblings Welcome`，Guest 提交 1 名受邀儿童 (`Leo`) + 2 名 Siblings (`Mia`, `Noah`) | `Invited Children` +1，`Siblings` +2，`Confirmed Children` 立即 +3；若活动改为 `Invited Children Only`，Guest 页隐藏 Siblings 输入区并拒绝携带 Siblings 提交。 |
 | **AC-08** | 活动设置 `rsvp_offset_minutes = 0`（No deadline） | 即使当前时间已超过 `party_start_at`，只要活动仍为 `Published` 且未手动关闭，Guest 依然可以正常提交 RSVP。 |
 | **AC-09** | 活动分别设置 `180` (3h)、`1440` (1d)、`4320` (3d) 及自定义分钟 | 系统按 `party_start_at` 准确计算出 UTC 截止时刻，并在界面以 `Europe/Dublin` 或 `Europe/London` 时区正确展示。 |
 | **AC-10** | Guest 在截止前 1 分钟打开页面，在截止后 10 秒点击提交按钮 | 后端 API 拒绝写入并返回 `403 RSVP_CLOSED`，前端展示友好的截止解释并切换为只读视图。 |
@@ -636,7 +635,7 @@ CREATE INDEX IF NOT EXISTS idx_admin_sessions_hash ON admin_sessions(token_hash)
 | **Phase 1: 基础架构、D1 数据层与安全认证** | - Cloudflare Workers (with Static Assets) + Vite + React + TS + Tailwind CSS v4 工程初始化<br>- D1 Schema Migrations（`events`, `rsvps`, `admin_sessions`）与仓储层封装<br>- Admin Passcode 登录、Session Cookie 鉴权、限速与安全中间件 | - 单元测试与变异测试框架就绪<br>- AC-01, AC-02 验证通过 |
 | **Phase 2: 活动管理 CRUD、双主题系统与二维码中心** | - Event 创建、编辑、状态流转与重大变更提示<br>- Boys (5 款) / Girls (4 款) 主题 CSS Tokens 与原创 SVG 插图变体<br>- 实时手机仿真预览框<br>- 印刷级 SVG/PNG 二维码生成与 Token 轮换 | - 可创建并发布两个不同主题的独立生日派对<br>- AC-03, AC-04, AC-05, AC-17, AC-18 验证通过 |
 | **Phase 3: Guest 移动端邀请页、多儿童姓名表单与截止控制** | - Mobile-first 公开邀请页（高亮 Drop-off/Collection、地图、Waiver、`.ics` 日历导出、底部响应式 `Party Nest · Built by Victor` 署名）<br>- Accept/Decline 表单、多受邀儿童姓名动态列表、多随行 Siblings 姓名动态列表、Turnstile 验证与幂等提交<br>- 相对时间截止 (`0/3h/1d/3d/Custom`) 与只读模式 | - 核心时间计算、多儿童人数校验与截止优先级单元测试覆盖率 ≥95%<br>- AC-06 至 AC-13, AC-15 验证通过 |
-| **Phase 4: Admin 实时看板、全权编辑与全视口 E2E 验收** | - Admin RSVP 实时统计看板、儿童姓名汇总表、Sibling 审批、Admin 对已提交 RSVP 的全字段编辑、WhatsApp 手动补录、CSV 导出与 PII 清理<br>- Playwright 7 个标准视口响应式 E2E 测试与 GA 质量审计报告 | - AC-14, AC-16 及全部质量门禁（覆盖率 ≥90%，变异得分 ≥85%，0 警告）通过<br>- 产出完整 `README.md` 与 Quality Gauntlet Audit Report |
+| **Phase 4: Admin 实时看板、全权编辑与全视口 E2E 验收** | - Admin RSVP 实时统计看板、儿童姓名汇总表、Admin 对已提交 RSVP 的全字段编辑、WhatsApp 手动补录、CSV 导出与 PII 清理<br>- Playwright 7 个标准视口响应式 E2E 测试与 GA 质量审计报告 | - AC-14, AC-16 及全部质量门禁（覆盖率 ≥90%，变异得分 ≥85%，0 警告）通过<br>- 产出完整 `README.md` 与 Quality Gauntlet Audit Report |
 
 ---
 
@@ -653,7 +652,7 @@ CREATE INDEX IF NOT EXISTS idx_admin_sessions_hash ON admin_sessions(token_hash)
 | **时间与接送** | 核心时间标签 | `Party Date` / `Drop-off Time` / `Collection Time` / `Party Hours` / `Add to Calendar` |
 | **场地与信息** | 场地与注意事项 | `Venue & Directions` / `Open in Maps` / `Complete Venue Waiver` / `Food & Drinks` / `Important Information` |
 | **饮食免责说明** | 默认提示语 | `If your child has any food allergies or special dietary requirements, please contact the host directly.` |
-| **Sibling 政策** | 三种政策对外展示文案 | - `invited_only`: `Please note this party is for invited children only.`<br>- `siblings_welcome`: `Siblings are welcome to join! Please add their names in your RSVP below.`<br>- `siblings_approval`: `If you would like to bring a sibling, please add their name(s) below (subject to capacity and host confirmation).` |
+| **Sibling 政策** | 两种政策对外展示文案 | - `invited_only`: `Please note this party is for invited children only.`<br>- `siblings_welcome`: `Siblings are welcome to join! Please add their names in your RSVP below.` |
 | **RSVP 表单** | 意向选择与动态姓名字段 | `Can your child make it?` / `Yes, we'll be there!` / `Sorry, we can't make it`<br>`Invited Child's First Name` / `+ Add another invited child`<br>`Accompanying Sibling's First Name` / `+ Add a sibling`<br>`Parent or Guardian's Name` / `Mobile Number (optional)` / `Message to the Host (optional)` |
 | **截止时间说明** | 开放期 / 无截止 | `Please RSVP by {FormattedDate} at {FormattedTime}` / `RSVPs are currently open` |
 | **只读模式** | 已截止 / 已满员 | - 已截止：`Online RSVPs are now closed. You can still view all the party details on this page. If your plans have changed, please contact the host via WhatsApp.`<br>- 已满员：`We have reached the maximum number of children for this venue. Please contact the host directly if you need assistance.` |

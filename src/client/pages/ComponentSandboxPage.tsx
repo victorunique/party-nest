@@ -55,7 +55,7 @@ function buildSandboxMockEvent(params: {
   };
 }
 
-function buildSandboxSubmittedRecord(dto: PublicRsvpSubmitDto, policy: SiblingPolicy): RsvpRecord {
+function buildSandboxSubmittedRecord(dto: PublicRsvpSubmitDto): RsvpRecord {
   const invited = dto.invitedChildren.filter((n) => n.trim().length > 0);
   const sibs = (dto.siblings ?? []).filter((n) => n.trim().length > 0);
   return {
@@ -63,7 +63,6 @@ function buildSandboxSubmittedRecord(dto: PublicRsvpSubmitDto, policy: SiblingPo
     invitedChildren: invited, invitedChildCount: invited.length,
     parentName: dto.parentName, status: dto.status,
     siblings: sibs, siblingCount: sibs.length,
-    siblingStatus: policy === 'siblings_approval' ? 'pending' : 'approved',
     contact: dto.contact ?? null, message: dto.message ?? null,
     source: 'web_public', idempotencyKey: null,
     createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
@@ -105,7 +104,6 @@ function SandboxToolbar(props: {
           <select value={props.siblingPolicy} aria-label="Sandbox sibling policy" onChange={(e) => props.onChangePolicy(e.target.value as SiblingPolicy)} className="rounded-lg bg-slate-800 px-2 py-1 font-bold text-white">
             <option value="invited_only">Invited Only</option>
             <option value="siblings_welcome">Siblings Welcome</option>
-            <option value="siblings_approval">Siblings Approval</option>
           </select>
         </div>
       </div>
@@ -116,7 +114,7 @@ function SandboxToolbar(props: {
 export function ComponentSandboxPage(): React.ReactElement {
   const [themeId, setThemeId] = useState<ThemeId>('boys');
   const [themeVariant, setThemeVariant] = useState<ThemeVariant>('dino');
-  const [siblingPolicy, setSiblingPolicy] = useState<SiblingPolicy>('siblings_approval');
+  const [siblingPolicy, setSiblingPolicy] = useState<SiblingPolicy>('siblings_welcome');
   const [isRsvpOpen, setIsRsvpOpen] = useState(true);
   const [submittedRecord, setSubmittedRecord] = useState<RsvpRecord | null>(null);
 
@@ -132,7 +130,7 @@ export function ComponentSandboxPage(): React.ReactElement {
       />
       <GuestInvitationView
         event={mockEvent} publicToken="sandbox-demo-token" submittedRecord={submittedRecord}
-        onSubmitRsvp={async (dto) => setSubmittedRecord(buildSandboxSubmittedRecord(dto, siblingPolicy))}
+        onSubmitRsvp={async (dto) => setSubmittedRecord(buildSandboxSubmittedRecord(dto))}
         isSubmitting={false} apiError={null} fieldErrors={{}}
       />
     </div>

@@ -76,7 +76,6 @@ describe('Calendar (.ics), CSV, and Crypto Core Modules (TDD)', () => {
           status: 'attending',
           siblings: ['Jack', 'Noah'],
           siblingCount: 2,
-          siblingStatus: 'approved',
           contact: '+35387123456',
           message: '@malicious',
           source: 'web_public',
@@ -93,7 +92,6 @@ describe('Calendar (.ics), CSV, and Crypto Core Modules (TDD)', () => {
           status: 'declined',
           siblings: [],
           siblingCount: 0,
-          siblingStatus: 'none',
           contact: null,
           message: null,
           source: 'admin_manual',
@@ -105,13 +103,13 @@ describe('Calendar (.ics), CSV, and Crypto Core Modules (TDD)', () => {
 
       const lines = csv.split('\n');
       expect(lines[0]).toBe(
-        'Status,Invited Children,Invited Count,Siblings,Sibling Count,Sibling Approval,Parent / Guardian,Contact,Message,Source,Submitted At (UTC)'
+        'Status,Invited Children,Invited Count,Siblings,Sibling Count,Parent / Guardian,Contact,Message,Source,Submitted At (UTC)'
       );
       expect(lines[1]).toBe(
-        '"attending","Emma; Sophie",2,"Jack; Noah",2,"approved","\'=cmd|""/c calc""!A0","\'+35387123456","\'@malicious","web_public","2026-11-23T10:00:00.000Z"'
+        '"attending","Emma; Sophie",2,"Jack; Noah",2,"\'=cmd|""/c calc""!A0","\'+35387123456","\'@malicious","web_public","2026-11-23T10:00:00.000Z"'
       );
       expect(lines[2]).toBe(
-        '"declined","Leo",1,"",0,"none","\'-minus","","","admin_manual","2026-11-23T11:00:00.000Z"'
+        '"declined","Leo",1,"",0,"\'-minus","","","admin_manual","2026-11-23T11:00:00.000Z"'
       );
     });
   });

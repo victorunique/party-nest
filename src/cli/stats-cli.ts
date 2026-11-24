@@ -6,14 +6,14 @@ Usage:
   npm run cli:stats -- --json '<JSON array of RSVPs>' [--expected <number>]
 
 Parameters:
-  --json      JSON string of RSVP array (status, invitedChildren, siblings, siblingStatus)
+  --json      JSON string of RSVP array (status, invitedChildren, siblings)
   --expected  Optional expected total invited families
   --help      Show this parameter description
 `;
 
 const SAMPLE_RSVPS: readonly RsvpRecordForStats[] = [
-  { status: 'attending', invitedChildren: ['Emma', 'Sophie'], siblings: ['Jack'], siblingStatus: 'pending' },
-  { status: 'attending', invitedChildren: ['Leo'], siblings: ['Noah'], siblingStatus: 'approved' }
+  { status: 'attending', invitedChildren: ['Emma', 'Sophie'], siblings: ['Jack'] },
+  { status: 'attending', invitedChildren: ['Leo'], siblings: ['Noah'] }
 ];
 
 export function runStatsCli(args: readonly string[]): string {

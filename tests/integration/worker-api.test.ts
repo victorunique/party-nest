@@ -87,7 +87,7 @@ describe('Worker API & D1 Integration Tests (AC-01 to AC-18)', () => {
         collectionAt: '2027-03-14T16:00:00.000Z',
         venueName: 'Jump Zone',
         venueAddress: 'Sandyford, Dublin 18',
-        siblingPolicy: 'siblings_approval',
+        siblingPolicy: 'siblings_welcome',
         rsvpOffsetMinutes: 1440
       })
     });
@@ -156,7 +156,7 @@ describe('Worker API & D1 Integration Tests (AC-01 to AC-18)', () => {
         collectionAt: '2027-03-14T16:00:00.000Z',
         venueName: 'Airfield Estate',
         venueAddress: 'Dundrum, Dublin 14',
-        siblingPolicy: 'siblings_approval',
+        siblingPolicy: 'siblings_welcome',
         maxSiblingsPerRsvp: 2,
         rsvpOffsetMinutes: 180,
         maxChildren: 3,
@@ -166,7 +166,7 @@ describe('Worker API & D1 Integration Tests (AC-01 to AC-18)', () => {
     });
     const evt = ((await createRes.json()) as { data: { id: string; publicToken: string } }).data;
 
-    // 1. Submit multi-child RSVP (2 invited twins + 1 pending sibling) with idempotency key
+    // 1. Submit multi-child RSVP (2 invited twins + 1 sibling) with idempotency key
     const rsvp1Res = await apiCall(`/api/public/events/${evt.publicToken}/rsvps`, {
       method: 'POST',
       body: JSON.stringify({
@@ -181,8 +181,8 @@ describe('Worker API & D1 Integration Tests (AC-01 to AC-18)', () => {
       })
     });
     expect(rsvp1Res.status).toBe(201);
-    const rsvp1 = ((await rsvp1Res.json()) as { data: { id: string; siblingStatus: string } }).data;
-    expect(rsvp1.siblingStatus).toBe('pending');
+    const rsvp1 = ((await rsvp1Res.json()) as { data: { id: string; siblingCount: number } }).data;
+    expect(rsvp1.siblingCount).toBe(1);
 
     // Duplicate click with same idempotencyKey returns 200 without double counting
     const dupRes = await apiCall(`/api/public/events/${evt.publicToken}/rsvps`, {
@@ -198,45 +198,44 @@ describe('Worker API & D1 Integration Tests (AC-01 to AC-18)', () => {
     });
     expect(dupRes.status).toBe(200);
 
-    // 2. Check stats: 2 invited confirmed, 1 sibling pending -> totalConfirmedChildren = 2
+    // 2. Check stats: 2 invited + 1 sibling immediately confirmed -> totalConfirmedChildren = 3
     const statsRes1 = await apiCall(`/api/admin/events/${evt.id}/stats`);
     const stats1 = ((await statsRes1.json()) as {
-      data: { invitedChildrenCount: number; pendingSiblingsCount: number; totalConfirmedChildren: number };
+      data: { invitedChildrenCount: number; siblingsCount: number; totalConfirmedChildren: number };
     }).data;
     expect(stats1.invitedChildrenCount).toBe(2);
-    expect(stats1.pendingSiblingsCount).toBe(1);
-    expect(stats1.totalConfirmedChildren).toBe(2);
+    expect(stats1.siblingsCount).toBe(1);
+    expect(stats1.totalConfirmedChildren).toBe(3);
 
-    // 3. Another family tries to submit 2 invited children when only 1 spot remains (maxChildren = 3)
+    // 3. Another family tries to submit 1 invited child when 0 spots remain (maxChildren = 3)
     const overCapRes = await apiCall(`/api/public/events/${evt.publicToken}/rsvps`, {
       method: 'POST',
       body: JSON.stringify({
         status: 'attending',
-        invitedChildren: ['KidA', 'KidB'],
+        invitedChildren: ['KidA'],
         parentName: 'Parent B',
         turnstileToken: 'valid-token'
       })
     });
     expect(overCapRes.status).toBe(409);
 
-    // 4. Admin edits RSVP 1 on behalf of Guest: approves sibling Jack and updates message
+    // 4. Admin edits RSVP 1 on behalf of Guest: adds another sibling Noah and updates message
     const editRes = await apiCall(`/api/admin/rsvps/${rsvp1.id}`, {
       method: 'PATCH',
       body: JSON.stringify({
         invitedChildren: ['Emma', 'Sophie'],
-        siblings: ['Jack'],
-        siblingStatus: 'approved',
-        message: 'Approved Jack via WhatsApp!'
+        siblings: ['Jack', 'Noah'],
+        message: 'Added Noah via WhatsApp!'
       })
     });
     expect(editRes.status).toBe(200);
 
     const statsRes2 = await apiCall(`/api/admin/events/${evt.id}/stats`);
     const stats2 = ((await statsRes2.json()) as {
-      data: { approvedSiblingsCount: number; totalConfirmedChildren: number };
+      data: { siblingsCount: number; totalConfirmedChildren: number };
     }).data;
-    expect(stats2.approvedSiblingsCount).toBe(1);
-    expect(stats2.totalConfirmedChildren).toBe(3);
+    expect(stats2.siblingsCount).toBe(2);
+    expect(stats2.totalConfirmedChildren).toBe(4);
 
     // 5. After deadline (11:05 UTC on party day, since party is 14:00 and offset is 180 mins):
     // Page is still publicly readable, but POST RSVP is rejected with 403 RSVP_CLOSED
@@ -284,8 +283,7 @@ describe('Worker API & D1 Integration Tests (AC-01 to AC-18)', () => {
         status: 'attending',
         invitedChildren: ['ManualKid'],
         parentName: 'Manual Parent',
-        siblings: ['ManualSib'],
-        siblingStatus: 'approved'
+        siblings: ['ManualSib']
       })
     });
     expect(manualRes.status).toBe(201);

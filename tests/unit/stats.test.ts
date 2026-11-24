@@ -2,33 +2,29 @@ import { describe, expect, it } from 'vitest';
 import { calculateEventStats } from '../../src/core/stats/stats.engine';
 
 describe('Multi-Child & Sibling Stats Aggregation Engine (TDD)', () => {
-  it('separates family responses from multi-child and sibling counts under siblings_approval', () => {
+  it('separates family responses from multi-child and sibling counts', () => {
     const stats = calculateEventStats({
       expectedInvites: 10,
       rsvps: [
         {
           status: 'attending',
           invitedChildren: ['Emma', 'Sophie'],
-          siblings: ['Jack'],
-          siblingStatus: 'pending'
+          siblings: ['Jack']
         },
         {
           status: 'attending',
           invitedChildren: ['Lucas'],
-          siblings: ['Lily', 'Noah'],
-          siblingStatus: 'approved'
+          siblings: ['Lily', 'Noah']
         },
         {
           status: 'attending',
           invitedChildren: ['Oliver'],
-          siblings: ['Max'],
-          siblingStatus: 'declined'
+          siblings: []
         },
         {
           status: 'declined',
           invitedChildren: ['Mia', 'Ava'],
-          siblings: [],
-          siblingStatus: 'none'
+          siblings: []
         }
       ]
     });
@@ -37,12 +33,12 @@ describe('Multi-Child & Sibling Stats Aggregation Engine (TDD)', () => {
     expect(stats.attendingFamilies).toBe(3);
     expect(stats.declinedFamilies).toBe(1);
     expect(stats.invitedChildrenCount).toBe(4);
-    expect(stats.approvedSiblingsCount).toBe(2);
-    expect(stats.pendingSiblingsCount).toBe(1);
-    expect(stats.totalConfirmedChildren).toBe(6);
+    expect(stats.siblingsCount).toBe(3);
+    expect(stats.totalConfirmedChildren).toBe(7);
     expect(stats.awaitingReplies).toBe(6);
     expect(stats.confirmedChildrenNames).toEqual([
       'Emma',
+      'Jack (Sibling)',
       'Lily (Sibling)',
       'Lucas',
       'Noah (Sibling)',
@@ -68,14 +64,12 @@ describe('Multi-Child & Sibling Stats Aggregation Engine (TDD)', () => {
         {
           status: 'attending',
           invitedChildren: ['Leo'],
-          siblings: [],
-          siblingStatus: 'none'
+          siblings: []
         },
         {
           status: 'declined',
           invitedChildren: ['Sam'],
-          siblings: [],
-          siblingStatus: 'none'
+          siblings: []
         }
       ]
     });

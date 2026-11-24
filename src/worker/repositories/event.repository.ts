@@ -4,7 +4,6 @@ import type {
   EventStatus,
   EventTimezone,
   PartyEvent,
-  SiblingPolicy,
   ThemeId,
   ThemeVariant,
   UpdateEventDto
@@ -29,7 +28,7 @@ interface EventRow {
   readonly venue_address: string;
   readonly map_url: string | null;
   readonly waiver_url: string | null;
-  readonly sibling_policy: SiblingPolicy;
+  readonly sibling_policy: string;
   readonly max_siblings_per_rsvp: number;
   readonly rsvp_offset_minutes: number;
   readonly rsvp_manual_closed: number;
@@ -117,7 +116,7 @@ function mapRowToEvent(row: EventRow): PartyEvent {
     ...mapRowIdentity(row),
     venueName: row.venue_name, venueAddress: row.venue_address,
     mapUrl: row.map_url, waiverUrl: row.waiver_url,
-    siblingPolicy: row.sibling_policy,
+    siblingPolicy: row.sibling_policy === 'invited_only' ? 'invited_only' : 'siblings_welcome',
     maxSiblingsPerRsvp: Number(row.max_siblings_per_rsvp),
     rsvpOffsetMinutes: Number(row.rsvp_offset_minutes),
     rsvpManualClosed: row.rsvp_manual_closed === 1,

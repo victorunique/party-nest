@@ -11,7 +11,7 @@ const REQUIRED_VIEWPORTS = [
 ] as const;
 
 test.describe('Party Nest v4.0 GA - Full Browser E2E Suite', () => {
-  test('Full Host & Invitee Journey: Admin login -> Create & Publish Event -> Guest Mobile Multi-Child & Sibling RSVP -> Admin Edit & Sibling Approval -> Read-Only Mode', async ({
+  test('Full Host & Invitee Journey: Admin login -> Create & Publish Event -> Guest Mobile Multi-Child & Sibling RSVP -> Admin Edit -> Invited-Only Policy -> Read-Only Mode', async ({
     page
   }) => {
     // 1. Host logs into Admin Dashboard
@@ -35,6 +35,8 @@ test.describe('Party Nest v4.0 GA - Full Browser E2E Suite', () => {
     await page.getByTestId('theme-btn-boys').click();
     await expect(page.getByTestId('variant-card-custom')).toContainText('Max 5 MB');
     await page.getByTestId('variant-btn-dino').click();
+    await expect(page.locator('#evt-sibling-policy option')).toHaveCount(2);
+    await expect(page.locator('#evt-sibling-policy')).toHaveValue('siblings_welcome');
     await page.getByTestId('offset-btn-1440').click();
     await expect(page.getByTestId('effective-deadline-preview')).toContainText(
       'RSVPs will automatically close on'
@@ -89,31 +91,47 @@ test.describe('Party Nest v4.0 GA - Full Browser E2E Suite', () => {
     // 6. One-time submission confirmation screen (no guest edit link, shows Add to Calendar & WhatsApp instruction)
     await expect(page.getByTestId('rsvp-success-card')).toBeVisible();
     await expect(page.getByTestId('rsvp-success-card')).toContainText('Emma & Sophie');
-    await expect(page.getByTestId('rsvp-success-card')).toContainText('Jack (pending)');
+    await expect(page.getByTestId('rsvp-success-card')).toContainText('Siblings (1): Jack');
+    await expect(page.getByTestId('rsvp-success-card')).not.toContainText('pending');
     await expect(page.getByTestId('rsvp-success-card')).toContainText(
       'Need to make a change to your RSVP? Please contact the host via WhatsApp'
     );
 
-    // 7. Host views real-time RSVP dashboard on Desktop, approves sibling, and edits RSVP on behalf of guest
+    // 7. Host views real-time RSVP dashboard on Desktop, verifies sibling is immediately confirmed, and edits RSVP on behalf of guest
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/admin');
     await page.getByRole('button', { name: 'Manage & View RSVPs' }).first().click();
 
     await expect(page.getByTestId('stat-total-responses')).toHaveText('1');
-    await expect(page.getByTestId('stat-confirmed-children')).toHaveText('2');
-    await expect(page.getByTestId('stat-pending-siblings')).toHaveText('1');
+    await expect(page.getByTestId('stat-confirmed-children')).toHaveText('3');
+    await expect(page.getByTestId('stat-pending-siblings')).toHaveCount(0);
 
-    // Host edits the RSVP on behalf of Guest (adds another sibling or approves Jack and updates message)
+    // Host edits the RSVP on behalf of Guest (adds another sibling Noah and updates message)
     await page.getByRole('button', { name: 'Edit RSVP' }).first().click();
-    await page.getByLabel('Sibling Approval Status').selectOption('approved');
-    await page.getByLabel('Message / Note').fill('Approved Jack via WhatsApp!');
+    await expect(page.getByLabel('Sibling Approval Status')).toHaveCount(0);
+    await page.getByRole('button', { name: '+ Add a sibling' }).click();
+    await page.getByRole('textbox', { name: 'Sibling Name 2' }).fill('Noah');
+    await page.getByLabel('Message / Note').fill('Added Noah via WhatsApp!');
     await page.getByTestId('modal-save-rsvp-btn').click();
 
-    // Confirmed children updates immediately from 2 to 3, pending siblings becomes 0
-    await expect(page.getByTestId('stat-confirmed-children')).toHaveText('3');
-    await expect(page.getByTestId('stat-pending-siblings')).toHaveText('0');
+    // Confirmed children updates immediately from 3 to 4
+    await expect(page.getByTestId('stat-confirmed-children')).toHaveText('4');
 
-    // 8. Host manually closes RSVPs (or deadline passes) -> Guest page switches to Read-Only mode
+    // 8. Host switches policy to Invited Children Only -> Guest page hides sibling inputs
+    await page.getByTestId('tab-edit').click();
+    await page.locator('#evt-sibling-policy').selectOption('invited_only');
+    await page.getByTestId('save-event-btn').click();
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/invite/${publicToken}`);
+    await expect(page.getByText('Please note this party is for invited children only.')).toBeVisible();
+    await page.getByTestId('choice-accept').click();
+    await expect(page.getByRole('button', { name: '+ Add a sibling' })).toHaveCount(0);
+
+    // 9. Host manually closes RSVPs (or deadline passes) -> Guest page switches to Read-Only mode
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/admin');
+    await page.getByRole('button', { name: 'Manage & View RSVPs' }).first().click();
     await page.getByTestId('tab-edit').click();
     await page.locator('#evt-manual-close').check();
     await page.getByTestId('save-event-btn').click();

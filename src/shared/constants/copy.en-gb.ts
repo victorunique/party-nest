@@ -18,9 +18,7 @@ export const EN_GB_COPY = {
     'If your child has any food allergies or special dietary requirements, please contact the host directly.',
   siblingPolicyText: {
     invited_only: 'Please note this party is for invited children only.',
-    siblings_welcome: 'Siblings are welcome to join! Please add their names in your RSVP below.',
-    siblings_approval:
-      'If you would like to bring a sibling, please add their name(s) below (subject to capacity and host confirmation).'
+    siblings_welcome: 'Siblings are welcome to join! Please add their names in your RSVP below.'
   },
   rsvpQuestion: 'Can your child make it?',
   acceptChoice: "Yes, we'll be there!",

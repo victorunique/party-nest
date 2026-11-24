@@ -79,7 +79,7 @@ function EventMiniStatsBar({ stats }: { readonly stats: EventStatsSummary }): Re
       <div><p className="text-[11px] font-bold text-slate-500">Attending</p><p className="text-base font-extrabold text-emerald-700">{stats.attendingFamilies}</p></div>
       <div><p className="text-[11px] font-bold text-slate-500">Declined</p><p className="text-base font-extrabold text-slate-700">{stats.declinedFamilies}</p></div>
       <div><p className="text-[11px] font-bold text-slate-500">Children</p><p className="text-base font-extrabold text-blue-700">{stats.totalConfirmedChildren}</p></div>
-      <div><p className="text-[11px] font-bold text-slate-500">Pending Sibs</p><p className="text-base font-extrabold text-amber-700">{stats.pendingSiblingsCount}</p></div>
+      <div><p className="text-[11px] font-bold text-slate-500">Siblings</p><p className="text-base font-extrabold text-purple-700">{stats.siblingsCount}</p></div>
     </div>
   );
 }
@@ -165,7 +165,7 @@ export function AdminNewEventPage(props: { readonly onNavigate: (path: string) =
 
 function EventStatsKpiGrid({ stats }: { readonly stats: EventStatsSummary }): React.ReactElement {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
       <div className="rounded-2xl border border-slate-200 bg-white p-4">
         <p className="text-xs font-bold uppercase text-slate-500">Total Responses</p>
         <p data-testid="stat-total-responses" className="mt-1 text-2xl font-extrabold text-slate-900">{stats.totalResponses}</p>
@@ -174,12 +174,7 @@ function EventStatsKpiGrid({ stats }: { readonly stats: EventStatsSummary }): Re
       <div className="rounded-2xl border border-slate-200 bg-white p-4">
         <p className="text-xs font-bold uppercase text-slate-500">Confirmed Children</p>
         <p data-testid="stat-confirmed-children" className="mt-1 text-2xl font-extrabold text-blue-700">{stats.totalConfirmedChildren}</p>
-        <p className="text-xs text-slate-600">{stats.invitedChildrenCount} Invited + {stats.approvedSiblingsCount} Siblings</p>
-      </div>
-      <div className="rounded-2xl border border-slate-200 bg-white p-4">
-        <p className="text-xs font-bold uppercase text-slate-500">Pending Siblings</p>
-        <p data-testid="stat-pending-siblings" className="mt-1 text-2xl font-extrabold text-amber-600">{stats.pendingSiblingsCount}</p>
-        <p className="text-xs text-slate-600">Awaiting host approval</p>
+        <p className="text-xs text-slate-600">{stats.invitedChildrenCount} Invited + {stats.siblingsCount} Siblings</p>
       </div>
       <div className="rounded-2xl border border-slate-200 bg-white p-4">
         <p className="text-xs font-bold uppercase text-slate-500">Awaiting Replies</p>
@@ -202,16 +197,12 @@ function ConfirmedChildrenRollCall({ names }: { readonly names: readonly string[
   );
 }
 
-function RsvpSiblingsRow(props: { readonly rsvp: RsvpRecord; readonly onApprove: () => Promise<void> }): React.ReactElement | null {
-  const { rsvp } = props;
+function RsvpSiblingsRow({ rsvp }: { readonly rsvp: RsvpRecord }): React.ReactElement | null {
   if (rsvp.siblingCount === 0) return null;
   return (
     <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-      <span className="font-bold text-slate-700">Siblings ({rsvp.siblingCount} · {rsvp.siblingStatus}):</span>
+      <span className="font-bold text-slate-700">Siblings ({rsvp.siblingCount}):</span>
       {rsvp.siblings.map((s, idx) => <span key={`${s}-${idx}`} className="rounded-md bg-purple-50 px-2 py-0.5 font-bold text-purple-900">{s}</span>)}
-      {rsvp.siblingStatus === 'pending' && (
-        <button type="button" data-testid={`approve-sibling-btn-${rsvp.id}`} onClick={props.onApprove} className="rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-bold text-white">Approve Sibling(s)</button>
-      )}
     </div>
   );
 }
@@ -242,7 +233,6 @@ function AdminRsvpCardItem(props: {
   readonly rsvp: RsvpRecord;
   readonly onEdit: (r: RsvpRecord) => void;
   readonly onDelete: (id: string) => Promise<void>;
-  readonly onApproveSibling: (id: string) => Promise<void>;
 }): React.ReactElement {
   const { rsvp } = props;
   return (
@@ -252,7 +242,7 @@ function AdminRsvpCardItem(props: {
         <span className="font-bold text-slate-700">Invited Children ({rsvp.invitedChildCount}):</span>
         {rsvp.invitedChildren.map((c, idx) => <span key={`${c}-${idx}`} className="rounded-md bg-blue-50 px-2 py-0.5 font-bold text-blue-900">{c}</span>)}
       </div>
-      <RsvpSiblingsRow rsvp={rsvp} onApprove={() => props.onApproveSibling(rsvp.id)} />
+      <RsvpSiblingsRow rsvp={rsvp} />
       {rsvp.message && <p className="mt-2 rounded-xl bg-slate-50 p-2.5 text-xs text-slate-700">“{rsvp.message}”</p>}
     </div>
   );
@@ -303,7 +293,6 @@ function AdminRsvpsTabView(props: {
           <AdminRsvpCardItem
             key={r.id} rsvp={r} onEdit={props.onEditRsvp}
             onDelete={async (id) => { await apiClient.deleteAdminRsvp(id); await props.onRefresh(); }}
-            onApproveSibling={async (id) => { await apiClient.updateAdminRsvp(id, { siblingStatus: 'approved' }); await props.onRefresh(); }}
           />
         ))}
       </div>

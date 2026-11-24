@@ -24,7 +24,7 @@ function SubmissionSummaryBox({ record }: { readonly record: RsvpRecord }): Reac
     <div className="space-y-1 rounded-2xl bg-slate-50 p-4 text-sm text-slate-800">
       <p><strong>Response:</strong> {record.status === 'attending' ? 'Attending' : 'Declined'}</p>
       <p><strong>Invited Children ({record.invitedChildCount}):</strong> {record.invitedChildren.join(', ')}</p>
-      {record.siblingCount > 0 && <p><strong>Siblings ({record.siblingCount}):</strong> {record.siblings.join(', ')} ({record.siblingStatus})</p>}
+      {record.siblingCount > 0 && <p><strong>Siblings ({record.siblingCount}):</strong> {record.siblings.join(', ')}</p>}
       <p><strong>Parent / Guardian:</strong> {record.parentName}</p>
     </div>
   );
@@ -142,7 +142,6 @@ function RsvpExpandedFields(props: {
   readonly fieldErrors: Readonly<Record<string, string>>;
 }): React.ReactElement {
   const showSibs = props.status === 'attending' && props.event.siblingPolicy !== 'invited_only';
-  const sibBadge = props.event.siblingPolicy === 'siblings_approval' ? 'Subject to host confirmation' : undefined;
   const { draft } = props;
 
   return (
@@ -155,7 +154,7 @@ function RsvpExpandedFields(props: {
       />
       {showSibs && (
         <DynamicNameListInput
-          idPrefix="sibling-name" label={EN_GB_COPY.siblingFieldLabel} badgeText={sibBadge}
+          idPrefix="sibling-name" label={EN_GB_COPY.siblingFieldLabel}
           names={draft.siblings} minItems={0} maxItems={props.event.maxSiblingsPerRsvp}
           addButtonLabel={EN_GB_COPY.addSiblingButton} placeholderPrefix="Sibling First Name"
           error={props.fieldErrors.siblings} onChange={draft.setSiblings}

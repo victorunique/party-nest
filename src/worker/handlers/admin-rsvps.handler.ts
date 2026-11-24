@@ -76,7 +76,6 @@ function mergeAdminRsvpDto(
     invitedChildren: dto.invitedChildren ?? existing.invitedChildren,
     parentName: dto.parentName ?? existing.parentName,
     siblings: dto.siblings ?? existing.siblings,
-    siblingStatus: dto.siblingStatus ?? existing.siblingStatus,
     contact: dto.contact === undefined ? existing.contact : dto.contact,
     message: dto.message === undefined ? existing.message : dto.message
   };

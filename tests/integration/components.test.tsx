@@ -30,7 +30,7 @@ const SAMPLE_PUBLIC_EVENT: PublicEventView = {
   venueAddress: 'Sandyford, Dublin 18',
   mapUrl: 'https://maps.google.com',
   waiverUrl: 'https://jumpzone.ie/waiver',
-  siblingPolicy: 'siblings_approval',
+  siblingPolicy: 'siblings_welcome',
   maxSiblingsPerRsvp: 3,
   foodInfo: 'Pizza and juice',
   importantInfo: 'Grip socks required',
@@ -206,7 +206,6 @@ describe('React Component Integration Tests', () => {
           status: 'attending',
           siblings: ['Jack'],
           siblingCount: 1,
-          siblingStatus: 'pending',
           contact: '+35387111',
           message: 'Initial message',
           source: 'web_public',
@@ -219,9 +218,7 @@ describe('React Component Integration Tests', () => {
       />
     );
 
-    fireEvent.change(screen.getByLabelText('Sibling Approval Status'), {
-      target: { value: 'approved' }
-    });
+    expect(screen.queryByLabelText('Sibling Approval Status')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Declined' }));
     fireEvent.click(screen.getByRole('button', { name: 'Attending' }));
     fireEvent.change(screen.getByLabelText("Parent / Guardian's Name *"), {
@@ -238,7 +235,6 @@ describe('React Component Integration Tests', () => {
       expect.objectContaining({
         invitedChildren: ['Emma', 'Sophie'],
         siblings: ['Jack'],
-        siblingStatus: 'approved',
         parentName: 'Sarah Updated'
       })
     );
@@ -258,7 +254,6 @@ describe('React Component Integration Tests', () => {
           status: 'attending',
           siblings: ['Jack'],
           siblingCount: 1,
-          siblingStatus: 'pending',
           contact: '+353871234',
           message: 'See you!',
           source: 'web_public',
@@ -420,8 +415,7 @@ describe('React Component Integration Tests', () => {
             attendingFamilies: 0,
             declinedFamilies: 0,
             invitedChildrenCount: 0,
-            approvedSiblingsCount: 0,
-            pendingSiblingsCount: 0,
+            siblingsCount: 0,
             totalConfirmedChildren: 0,
             awaitingReplies: 20,
             confirmedChildrenNames: []

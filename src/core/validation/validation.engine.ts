@@ -3,8 +3,7 @@ import type { CreateEventDto, SiblingPolicy } from '../../shared/types/event.typ
 import type {
   AdminRsvpUpsertDto,
   PublicRsvpSubmitDto,
-  RsvpStatus,
-  SiblingApprovalStatus
+  RsvpStatus
 } from '../../shared/types/rsvp.types';
 import {
   extractCustomIllustrationUrl,
@@ -20,7 +19,6 @@ export interface ValidatedRsvpData {
   readonly invitedChildren: readonly string[];
   readonly parentName: string;
   readonly siblings: readonly string[];
-  readonly siblingStatus: SiblingApprovalStatus;
   readonly contact: string | null;
   readonly message: string | null;
 }
@@ -87,15 +85,6 @@ function validatePublicSiblings(
   }
 }
 
-function derivePublicSiblingStatus(
-  status: RsvpStatus,
-  siblings: readonly string[],
-  policy: SiblingPolicy
-): SiblingApprovalStatus {
-  if (status === 'declined' || siblings.length === 0) return 'none';
-  return policy === 'siblings_welcome' ? 'approved' : 'pending';
-}
-
 export function validatePublicRsvpSubmission(
   dto: PublicRsvpSubmitDto,
   policyConfig: { readonly siblingPolicy: SiblingPolicy; readonly maxSiblingsPerRsvp: number }
@@ -117,19 +106,10 @@ export function validatePublicRsvpSubmission(
       invitedChildren,
       parentName,
       siblings,
-      siblingStatus: derivePublicSiblingStatus(dto.status, siblings, policyConfig.siblingPolicy),
       contact,
       message
     }
   };
-}
-
-function resolveAdminSiblingStatus(
-  siblings: readonly string[],
-  requested: SiblingApprovalStatus | undefined
-): SiblingApprovalStatus {
-  if (siblings.length === 0) return 'none';
-  return requested && requested !== 'none' ? requested : 'approved';
 }
 
 export function validateAdminRsvpUpsert(
@@ -154,7 +134,6 @@ export function validateAdminRsvpUpsert(
       invitedChildren,
       parentName,
       siblings,
-      siblingStatus: resolveAdminSiblingStatus(siblings, dto.siblingStatus),
       contact,
       message
     }
@@ -203,9 +182,16 @@ function validateEventTimingAndVenue(dto: CreateEventDto, errors: Record<string,
   }
 }
 
+function validateEventPolicy(dto: CreateEventDto, errors: Record<string, string>): void {
+  if (dto.siblingPolicy !== 'invited_only' && dto.siblingPolicy !== 'siblings_welcome') {
+    errors.siblingPolicy = 'Sibling policy must be invited_only or siblings_welcome.';
+  }
+}
+
 export function validateCreateEventDto(dto: CreateEventDto): ValidationResult<CreateEventDto> {
   const errors: Record<string, string> = {};
   validateEventIdentityFields(dto, errors);
   validateEventTimingAndVenue(dto, errors);
+  validateEventPolicy(dto, errors);
   return Object.keys(errors).length > 0 ? { ok: false, errors } : { ok: true, value: dto };
 }

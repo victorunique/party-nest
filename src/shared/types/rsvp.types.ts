@@ -1,7 +1,5 @@
 export type RsvpStatus = 'attending' | 'declined';
 
-export type SiblingApprovalStatus = 'none' | 'approved' | 'pending' | 'declined';
-
 export type RsvpSource = 'web_public' | 'admin_manual';
 
 export interface RsvpRecord {
@@ -13,7 +11,6 @@ export interface RsvpRecord {
   readonly status: RsvpStatus;
   readonly siblings: readonly string[];
   readonly siblingCount: number;
-  readonly siblingStatus: SiblingApprovalStatus;
   readonly contact: string | null;
   readonly message: string | null;
   readonly source: RsvpSource;
@@ -38,7 +35,6 @@ export interface AdminRsvpUpsertDto {
   readonly invitedChildren: readonly string[];
   readonly parentName: string;
   readonly siblings?: readonly string[];
-  readonly siblingStatus?: SiblingApprovalStatus;
   readonly contact?: string | null;
   readonly message?: string | null;
 }
@@ -48,8 +44,7 @@ export interface EventStatsSummary {
   readonly attendingFamilies: number;
   readonly declinedFamilies: number;
   readonly invitedChildrenCount: number;
-  readonly approvedSiblingsCount: number;
-  readonly pendingSiblingsCount: number;
+  readonly siblingsCount: number;
   readonly totalConfirmedChildren: number;
   readonly awaitingReplies: number | null;
   readonly confirmedChildrenNames: readonly string[];

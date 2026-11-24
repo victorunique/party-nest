@@ -2,8 +2,7 @@ import type { ValidatedRsvpData } from '../../core/validation/validation.engine'
 import type {
   RsvpRecord,
   RsvpSource,
-  RsvpStatus,
-  SiblingApprovalStatus
+  RsvpStatus
 } from '../../shared/types/rsvp.types';
 
 interface RsvpRow {
@@ -15,7 +14,6 @@ interface RsvpRow {
   readonly status: RsvpStatus;
   readonly siblings_json: string;
   readonly sibling_count: number;
-  readonly sibling_status: SiblingApprovalStatus;
   readonly contact: string | null;
   readonly message: string | null;
   readonly source: RsvpSource;
@@ -34,7 +32,6 @@ function mapRowToRsvp(row: RsvpRow): RsvpRecord {
     status: row.status,
     siblings: JSON.parse(row.siblings_json) as string[],
     siblingCount: Number(row.sibling_count),
-    siblingStatus: row.sibling_status,
     contact: row.contact,
     message: row.message,
     source: row.source,
@@ -83,9 +80,7 @@ const ATOMIC_INSERT_RSVP_SQL = `
   OR (SELECT e.max_children FROM events e WHERE e.id = ?2) IS NULL
   OR (
     (
-      SELECT COALESCE(SUM(
-        r.invited_child_count + CASE WHEN r.sibling_status = 'approved' THEN r.sibling_count ELSE 0 END
-      ), 0)
+      SELECT COALESCE(SUM(r.invited_child_count + r.sibling_count), 0)
       FROM rsvps r
       WHERE r.event_id = ?2 AND r.status = 'attending'
     ) + ?16 <= (SELECT e.max_children FROM events e WHERE e.id = ?2)
@@ -94,8 +89,11 @@ const ATOMIC_INSERT_RSVP_SQL = `
 
 function computeImmediateSeatDemand(data: ValidatedRsvpData, enforceCapacity: boolean): number {
   if (!enforceCapacity || data.status !== 'attending') return 0;
-  const approvedSibs = data.siblingStatus === 'approved' ? data.siblings.length : 0;
-  return data.invitedChildren.length + approvedSibs;
+  return data.invitedChildren.length + data.siblings.length;
+}
+
+function deriveDbSiblingStatus(data: ValidatedRsvpData): 'approved' | 'none' {
+  return data.status === 'attending' && data.siblings.length > 0 ? 'approved' : 'none';
 }
 
 export async function insertRsvpAtomic(
@@ -118,7 +116,7 @@ export async function insertRsvpAtomic(
     .prepare(ATOMIC_INSERT_RSVP_SQL)
     .bind(
       id, params.eventId, JSON.stringify(d.invitedChildren), d.invitedChildren.length,
-      d.parentName, d.status, JSON.stringify(d.siblings), d.siblings.length, d.siblingStatus,
+      d.parentName, d.status, JSON.stringify(d.siblings), d.siblings.length, deriveDbSiblingStatus(d),
       d.contact, d.message, params.source, params.idempotencyKey, now, now, seats
     )
     .run();
@@ -149,7 +147,7 @@ export async function updateRsvpRecord(
     .bind(
       id, JSON.stringify(data.invitedChildren), data.invitedChildren.length,
       data.parentName, data.status, JSON.stringify(data.siblings),
-      data.siblings.length, data.siblingStatus, data.contact, data.message, nowUtc
+      data.siblings.length, deriveDbSiblingStatus(data), data.contact, data.message, nowUtc
     )
     .run();
   return getRsvpById(db, id);

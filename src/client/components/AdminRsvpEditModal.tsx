@@ -2,8 +2,7 @@ import React, { useState } from 'react';
 import type {
   AdminRsvpUpsertDto,
   RsvpRecord,
-  RsvpStatus,
-  SiblingApprovalStatus
+  RsvpStatus
 } from '../../shared/types/rsvp.types';
 import { DynamicNameListInput } from './DynamicNameListInput';
 
@@ -20,34 +19,12 @@ interface ModalFormState {
   readonly setInvitedChildren: (v: readonly string[]) => void;
   readonly siblings: readonly string[];
   readonly setSiblings: (v: readonly string[]) => void;
-  readonly siblingStatus: SiblingApprovalStatus;
-  readonly setSiblingStatus: (v: SiblingApprovalStatus) => void;
   readonly parentName: string;
   readonly setParentName: (v: string) => void;
   readonly contact: string;
   readonly setContact: (v: string) => void;
   readonly message: string;
   readonly setMessage: (v: string) => void;
-}
-
-function SiblingApprovalSelect(props: {
-  readonly value: SiblingApprovalStatus;
-  readonly onChange: (val: SiblingApprovalStatus) => void;
-}): React.ReactElement {
-  return (
-    <div>
-      <label htmlFor="modal-sibling-status" className="block text-xs font-bold uppercase text-slate-600">Sibling Approval Status</label>
-      <select
-        id="modal-sibling-status" value={props.value}
-        onChange={(e) => props.onChange(e.target.value as SiblingApprovalStatus)}
-        className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
-      >
-        <option value="approved">Approved (Counts towards Confirmed Children)</option>
-        <option value="pending">Pending Review</option>
-        <option value="declined">Declined</option>
-      </select>
-    </div>
-  );
 }
 
 function StatusSwitchButtons(props: { readonly status: RsvpStatus; readonly onChange: (s: RsvpStatus) => void }): React.ReactElement {
@@ -100,15 +77,12 @@ function ModalBodyForm({ st }: { readonly st: ModalFormState }): React.ReactElem
         onChange={st.setInvitedChildren}
       />
       {st.status === 'attending' && (
-        <>
-          <DynamicNameListInput
-            idPrefix="modal-sibling" label="Accompanying Sibling(s)"
-            names={st.siblings} minItems={0} maxItems={6}
-            addButtonLabel="+ Add a sibling" placeholderPrefix="Sibling Name"
-            onChange={st.setSiblings}
-          />
-          {st.siblings.length > 0 && <SiblingApprovalSelect value={st.siblingStatus} onChange={st.setSiblingStatus} />}
-        </>
+        <DynamicNameListInput
+          idPrefix="modal-sibling" label="Accompanying Sibling(s)"
+          names={st.siblings} minItems={0} maxItems={6}
+          addButtonLabel="+ Add a sibling" placeholderPrefix="Sibling Name"
+          onChange={st.setSiblings}
+        />
       )}
       <ContactAndNoteFields
         parentName={st.parentName} setParentName={st.setParentName}
@@ -119,26 +93,21 @@ function ModalBodyForm({ st }: { readonly st: ModalFormState }): React.ReactElem
   );
 }
 
-function resolveInitialSiblingStatus(rec: RsvpRecord | null): SiblingApprovalStatus {
-  return rec && rec.siblingStatus !== 'none' ? rec.siblingStatus : 'approved';
-}
-
 function useModalFormState(rec: RsvpRecord | null): ModalFormState {
   const [status, setStatus] = useState<RsvpStatus>(rec ? rec.status : 'attending');
   const [invitedChildren, setInvitedChildren] = useState<readonly string[]>(rec ? rec.invitedChildren : ['']);
   const [siblings, setSiblings] = useState<readonly string[]>(rec ? rec.siblings : []);
-  const [siblingStatus, setSiblingStatus] = useState<SiblingApprovalStatus>(() => resolveInitialSiblingStatus(rec));
   const [parentName, setParentName] = useState(rec ? rec.parentName : '');
   const [contact, setContact] = useState(rec?.contact ?? '');
   const [message, setMessage] = useState(rec?.message ?? '');
-  return { status, setStatus, invitedChildren, setInvitedChildren, siblings, setSiblings, siblingStatus, setSiblingStatus, parentName, setParentName, contact, setContact, message, setMessage };
+  return { status, setStatus, invitedChildren, setInvitedChildren, siblings, setSiblings, parentName, setParentName, contact, setContact, message, setMessage };
 }
 
 function buildModalSaveDto(st: ModalFormState): AdminRsvpUpsertDto {
   const activeSibs = st.status === 'attending' ? st.siblings : [];
   return {
     status: st.status, invitedChildren: st.invitedChildren, parentName: st.parentName,
-    siblings: activeSibs, siblingStatus: activeSibs.length > 0 ? st.siblingStatus : 'none',
+    siblings: activeSibs,
     contact: st.contact || null, message: st.message || null
   };
 }

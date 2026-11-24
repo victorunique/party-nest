@@ -19,13 +19,13 @@ const VALID_EVENT_DTO: CreateEventDto = {
   collectionAt: '2027-03-14T16:00:00.000Z',
   venueName: 'Jump Zone Sandyford',
   venueAddress: 'Dublin 18',
-  siblingPolicy: 'siblings_approval',
+  siblingPolicy: 'siblings_welcome',
   rsvpOffsetMinutes: 0
 };
 
 describe('Validation Engine (TDD & High-Assertion Strength)', () => {
   describe('validatePublicRsvpSubmission', () => {
-    it('accepts valid multi-child and sibling names and auto-assigns pending under siblings_approval', () => {
+    it('accepts valid multi-child and sibling names under siblings_welcome', () => {
       const result = validatePublicRsvpSubmission(
         {
           status: 'attending',
@@ -36,7 +36,7 @@ describe('Validation Engine (TDD & High-Assertion Strength)', () => {
           message: 'x'.repeat(500)
         },
         {
-          siblingPolicy: 'siblings_approval',
+          siblingPolicy: 'siblings_welcome',
           maxSiblingsPerRsvp: 2
         }
       );
@@ -45,7 +45,6 @@ describe('Validation Engine (TDD & High-Assertion Strength)', () => {
       if (result.ok) {
         expect(result.value.invitedChildren).toEqual(['Emma', 'Sophie', 'a'.repeat(50)]);
         expect(result.value.siblings).toEqual(['Jack', 'b'.repeat(50)]);
-        expect(result.value.siblingStatus).toBe('pending');
         expect(result.value.parentName).toBe("Sarah O'Connor");
         expect(result.value.contact).toBe('+353 (87) 123-4567');
         expect(result.value.message).toHaveLength(500);
@@ -67,12 +66,12 @@ describe('Validation Engine (TDD & High-Assertion Strength)', () => {
       expect(res.ok).toBe(true);
       if (res.ok) {
         expect(res.value.invitedChildren).toHaveLength(5);
-        expect(res.value.siblingStatus).toBe('none');
+        expect(res.value.siblings).toEqual([]);
         expect(res.value.message).toBeNull();
       }
     });
 
-    it('auto-assigns approved siblingStatus under siblings_welcome policy', () => {
+    it('accepts siblings up to maxSiblingsPerRsvp under siblings_welcome policy', () => {
       const result = validatePublicRsvpSubmission(
         {
           status: 'attending',
@@ -88,7 +87,6 @@ describe('Validation Engine (TDD & High-Assertion Strength)', () => {
 
       expect(result.ok).toBe(true);
       if (result.ok) {
-        expect(result.value.siblingStatus).toBe('approved');
         expect(result.value.siblings).toEqual(['Noah', 'Lily']);
       }
     });
@@ -207,51 +205,25 @@ describe('Validation Engine (TDD & High-Assertion Strength)', () => {
       expect(result.ok).toBe(true);
       if (result.ok) {
         expect(result.value.siblings).toEqual([]);
-        expect(result.value.siblingStatus).toBe('none');
       }
     });
   });
 
   describe('validateAdminRsvpUpsert', () => {
-    it('allows Admin to explicitly override siblingStatus and edit up to 10 siblings', () => {
+    it('allows Admin to edit invited children and up to 10 siblings', () => {
       const res = validateAdminRsvpUpsert({
         status: 'attending',
         invitedChildren: ['Emma', 'Sophie'],
         parentName: 'Sarah',
         siblings: ['Jack'],
-        siblingStatus: 'pending',
         contact: '+35387000111',
         message: 'Updated by host'
       });
 
       expect(res.ok).toBe(true);
       if (res.ok) {
-        expect(res.value.siblingStatus).toBe('pending');
+        expect(res.value.siblings).toEqual(['Jack']);
         expect(res.value.invitedChildren).toEqual(['Emma', 'Sophie']);
-      }
-
-      const defaultSibStatus = validateAdminRsvpUpsert({
-        status: 'attending',
-        invitedChildren: ['Emma'],
-        parentName: 'Sarah',
-        siblings: ['Jack'],
-        siblingStatus: 'none'
-      });
-      expect(defaultSibStatus.ok).toBe(true);
-      if (defaultSibStatus.ok) {
-        expect(defaultSibStatus.value.siblingStatus).toBe('approved');
-      }
-
-      const noSibs = validateAdminRsvpUpsert({
-        status: 'attending',
-        invitedChildren: ['Emma'],
-        parentName: 'Sarah',
-        siblings: [],
-        siblingStatus: 'approved'
-      });
-      expect(noSibs.ok).toBe(true);
-      if (noSibs.ok) {
-        expect(noSibs.value.siblingStatus).toBe('none');
       }
 
       const tooManySibs = validateAdminRsvpUpsert({

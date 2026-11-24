@@ -26,7 +26,7 @@
 
 1. **双面视觉人格 (Dual Visual Persona)**：
    - **Guest 受邀端 (`/invite/:publicToken` & `/i/:publicToken`)**：呈现如同一张精美的定制电子邀请卡。温暖、欢快、零工具感，仅在页脚保留一行精致低调的响应式署名（宽屏：**`Powered by Party Nest · Built by Victor`**；手机窄屏：**`Party Nest · Built by Victor`**）。
-   - **Admin 管理端 (`/admin/*`)**：采用现代、清爽的高对比度 SaaS 工作台风格（Slate / Indigo 中性专业配色），突出数据可读性、一键审批效率与移动端/桌面端全字段快速编辑体验。
+   - **Admin 管理端 (`/admin/*`)**：采用现代、清爽的高对比度 SaaS 工作台风格（Slate / Indigo 中性专业配色），突出数据可读性与移动端/桌面端全字段快速编辑体验。
 2. **3 秒首屏黄金法则 (3-Second Above-the-Fold Rule)**：
    - 受邀家长用手机扫纸质邀请卡二维码后，在 `375×667` 首屏内无需滚动即可一眼获取 4 个最核心信息：**谁的几岁生日**、**哪一天 (Party Date)**、**接送时间 (Drop-off & Collection Time)**、**在哪里 (Venue Name)**。
 3. **零认知负担的一次提交流程**：
@@ -74,7 +74,7 @@
 
 ### 2.3 全局语义反馈色 (Semantic Status Tokens)
 - **Success (Attending / Approved)**：文字 `#065F46`，背景 `#ECFDF5`，边框 `#6EE7B7`，图标 `#10B981`。
-- **Warning (Pending Sibling / Important Update)**：文字 `#92400E`，背景 `#FFFBEB`，边框 `#FCD34D`，图标 `#F59E0B`。
+- **Warning (Important Update)**：文字 `#92400E`，背景 `#FFFBEB`，边框 `#FCD34D`，图标 `#F59E0B`。
 - **Danger (Declined / Cancelled / Form Error)**：文字 `#991B1B`，背景 `#FEF2F2`，边框 `#FCA5A5`，图标 `#EF4444`。
 
 ---
@@ -161,7 +161,7 @@
 |  • Food & Drinks: Pizza, fruit platter & juice.       |
 |    (If your child has any food allergies or special   |
 |     dietary requirements, please contact the host.)   |
-|  • Siblings: Subject to capacity & host confirmation. |
+|  • Siblings: Siblings are welcome to join!            |
 |  • Important: Grip socks are mandatory.               |
 +-------------------------------------------------------+
 |  💌 RSVP                                              |
@@ -184,7 +184,7 @@
 |  Parent or Guardian's Name *                          |
 |  [ Sarah O'Connor                         ]           |
 |                                                       |
-|  Accompanying Sibling(s) (Subject to host approval)   |
+|  Accompanying Sibling's First Name(s)                 |
 |  [ Jack                                   ] [Remove]  |
 |  ( + Add a sibling )  (Up to 3 siblings)              |
 |                                                       |
@@ -218,10 +218,9 @@
    - 最多支持添加 **5 名** 同家庭受邀儿童。
 2. **Accompanying Sibling(s) 区块（仅在 `status === 'attending'` 时根据政策渲染）**：
    - **当政策为 `invited_only`**：不渲染任何输入框，仅显示柔和提示条：*"Please note this party is for invited children only."*
-   - **当政策为 `siblings_welcome` 或 `siblings_approval`**：
+   - **当政策为 `siblings_welcome`**：
      - 初始为 **0 行**（大多数家庭不带 Sibling 时无需额外操作），仅展示说明文案与 **`+ Add a sibling`** 按钮。
-     - 当家长点击 `+ Add a sibling` 时，动态展开第 1 行 Sibling 姓名输入框（占位符 `Sibling's first name, e.g. Jack`），右侧配有 `✕ Remove` 按钮。
-     - 若政策为 `siblings_approval`，区块标题旁固定显示黄色琥珀徽章 `Subject to host confirmation`。
+     - 当家长点击 `+ Add a sibling` 时，动态展开第 1 行 Sibling 姓名输入框（占位符 `Sibling's first name, e.g. Jack`），右侧配有 `✕ Remove` 按钮，提交后直接计入确认人数。
      - 当已添加行数达到 `max_siblings_per_rsvp`（默认 3 人）时，`+ Add a sibling` 按钮置灰并提示 *"Maximum of {N} siblings per family"*。
 3. **主提交按钮实时人数预览**：
    - 当家长填写了 2 名受邀儿童 + 1 名随行 Sibling 时，底部主提交按钮文案实时动态显示为：**`Send RSVP (2 Invited + 1 Sibling)`**，让家长在点击前对填报人数一目了然，极大降低误填率。
@@ -282,24 +281,23 @@
 +-----------------------------------------------------------------------------------+
 | 🔄 Auto-refreshing (Last updated: 5s ago)                           [Refresh Now] |
 |                                                                                   |
-| +-------------------+ +-------------------+ +-------------------+ +-------------+ |
-| | TOTAL RESPONSES   | | CONFIRMED CHILDREN| | PENDING SIBLINGS  | | AWAITING    | |
-| | 18 Families       | | 21 Children       | | 2 Requests  [!]   | | 7 Families  | |
-| | 15 Yes · 3 No     | | 17 Invited + 4 Sib| | Needs your review | | (of 25 est.)| |
-| +-------------------+ +-------------------+ +-------------------+ +-------------+ |
+| +-------------------------+ +-------------------------+ +-------------------------+ |
+| | TOTAL RESPONSES         | | CONFIRMED CHILDREN      | | AWAITING REPLIES        | |
+| | 18 Families             | | 21 Children             | | 7 Families              | |
+| | 15 Yes · 3 No           | | 17 Invited + 4 Siblings | | (of 25 est.)            | |
+| +-------------------------+ +-------------------------+ +-------------------------+ |
 |                                                                                   |
 | 👦👧 Confirmed Children Roll-Call (21):                                           |
 | [Alphabetical Chips: Alex, Chloe, Daniel, Emma, Ethan, Grace, Jack (Sibling)...]  |
 +-----------------------------------------------------------------------------------+
-| [🔍 Search child or parent name...] [Filter: All (18) | Attending | Pending Sibs] |
+| [🔍 Search child, sibling, or parent name...]                                     |
 |                                            [+ Add Manual RSVP]  [⬇️ Export CSV]   |
 +-----------------------------------------------------------------------------------+
 | RSVP LIST                                                                         |
 | +-------------------------------------------------------------------------------+ |
 | | ✅ ATTENDING · Sarah O'Connor (+353 86 987 6543)         2 mins ago · [Edit]  | |
 | |    Invited Children (2):  [👦 Emma]  [👧 Sophie]                              | |
-| |    Siblings (1):          [⏳ Jack (Pending Approval)]                        | |
-| |                           -> Quick Action: [✓ Approve Jack] [✕ Decline Jack] | |
+| |    Siblings (1):          [Jack]                                              | |
 | |    Message: "The twins are so excited! See you on Saturday."                  | |
 | +-------------------------------------------------------------------------------+ |
 | | ✅ ATTENDING · David Walsh (+353 87 555 1234)           1 hour ago · [Edit]   | |
@@ -316,16 +314,15 @@
 
 ### 6.2 Admin 全字段编辑弹窗 (`AdminRsvpEditModal`)
 
-当 Guest 通过 WhatsApp 联系 Host 请求修改（例如：“Sarah 发消息说双胞胎里的 Sophie 发烧去不了，但希望批准弟弟 Jack 一起去”），Host 在后台点击该条记录的 **`[Edit]`**（或在手机端点击卡片编辑按钮），弹出全功能编辑模态框：
+当 Guest 通过 WhatsApp 联系 Host 请求修改（例如：“Sarah 发消息说双胞胎里的 Sophie 发烧去不了，但弟弟 Jack 会一起去”），Host 在后台点击该条记录的 **`[Edit]`**（或在手机端点击卡片编辑按钮），弹出全功能编辑模态框：
 
 1. **Attendance Status 切换**：`Attending` / `Declined` 单选切换。
 2. **Invited Children Names 动态列表**：
    - 直接复用 `DynamicNameListInput` 组件，Host 可以修改任意受邀孩子的名字拼写、点击 `Remove` 移除某个孩子，或点击 `+ Add another invited child` 增加孩子。
-3. **Accompanying Siblings Names 动态列表 + 审批状态选择器**：
-   - Host 可随时为该家庭增删随行 Siblings 的名字。
-   - 提供 `Sibling Approval Status` 下拉/分段选择器：`Approved`（计入确认总人数） / `Pending`（待定） / `Declined`（不计入人数）。
+3. **Accompanying Siblings Names 动态列表**：
+   - Host 可随时为该家庭增删随行 Siblings 的名字，保存后直接计入确认总人数。
 4. **Parent Name / Mobile Number / Message 编辑框**：支持 Host 修改家长电话或帮家长补充备注（如 `"Updated via WhatsApp on 12 Mar"`）。
-5. **底部操作栏**：左侧提供红色危险按钮 `Delete RSVP`（需二次确认），右侧提供 `Cancel` 与 `Save & Recalculate Stats`。点击保存后，列表与顶部 4 大统计卡片在 100ms 内同步更新。
+5. **底部操作栏**：左侧提供红色危险按钮 `Delete RSVP`（需二次确认），右侧提供 `Cancel` 与 `Save RSVP`。点击保存后，列表与顶部 3 大统计卡片立即同步更新。
 
 ### 6.3 活动创建与主题实时预览工作台 (`/admin/events/new` & `Edit Party`)
 - **桌面端同屏实时预览**：左侧为分组清晰的配置表单（Basic Info & Theme、Date & Drop-off/Collection Time、Venue & Links、Sibling Policy & RSVP Deadline），右侧固定一个 `375×740px` 的 iPhone 仿真预览窗口。

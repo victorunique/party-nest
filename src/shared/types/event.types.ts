@@ -8,8 +8,7 @@ export type EventTimezone = 'Europe/Dublin' | 'Europe/London';
 
 export type SiblingPolicy =
   | 'invited_only'
-  | 'siblings_welcome'
-  | 'siblings_approval';
+  | 'siblings_welcome';
 
 export type EventStatus =
   | 'draft'

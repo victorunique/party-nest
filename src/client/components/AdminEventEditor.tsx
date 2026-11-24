@@ -30,7 +30,7 @@ const DEFAULT_CREATE_EVENT_DTO: CreateEventDto = {
   venueAddress: '78 Furze Rd, Sandyford Business Park, Dublin 18',
   mapUrl: null,
   waiverUrl: null,
-  siblingPolicy: 'siblings_approval',
+  siblingPolicy: 'siblings_welcome',
   maxSiblingsPerRsvp: 3,
   rsvpOffsetMinutes: 1440,
   rsvpManualClosed: false,
@@ -201,7 +201,6 @@ function PolicyAndWhatsappRow(props: {
           <select id="evt-sibling-policy" value={props.form.siblingPolicy} onChange={(e) => props.update('siblingPolicy', e.target.value as SiblingPolicy)} className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
             <option value="invited_only">Invited Children Only</option>
             <option value="siblings_welcome">Siblings Welcome</option>
-            <option value="siblings_approval">Siblings Subject to Approval</option>
           </select>
         </div>
         <div>
