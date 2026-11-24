@@ -1,27 +1,32 @@
 {
-  "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "party-nest",
-  "main": "src/worker/index.ts",
-  "compatibility_date": "2025-02-01",
-  "assets": {
-    "directory": "./dist/client",
-    "binding": "ASSETS",
-    "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*", "/i/*"]
-  },
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "party-nest-db",
-      "database_id": "00000000-0000-0000-0000-000000000000",
-      "migrations_dir": "migrations"
-    }
-  ],
-  "triggers": {
-    "crons": ["0 3 * * *"]
-  },
-  "vars": {
-    "ENVIRONMENT": "production",
-    "TURNSTILE_SITE_KEY": "1x00000000000000000000AA"
-  }
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "party-nest",
+	"main": "src/worker/index.ts",
+	"compatibility_date": "2025-02-01",
+	"assets": {
+		"directory": "./dist/client",
+		"binding": "ASSETS",
+		"not_found_handling": "single-page-application",
+		"run_worker_first": [
+			"/api/*",
+			"/i/*"
+		]
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "party-nest-db",
+			"database_id": "e72cd825-58f5-4fed-bbbe-8a1087496b36",
+			"migrations_dir": "migrations"
+		}
+	],
+	"triggers": {
+		"crons": [
+			"0 3 * * *"
+		]
+	},
+	"vars": {
+		"ENVIRONMENT": "production",
+		"TURNSTILE_SITE_KEY": "0x4AAAAAAGO4-uBg3faX9yiI"
+	}
 }
