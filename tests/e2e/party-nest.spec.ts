@@ -118,6 +118,39 @@ test.describe('Party Nest v4.0 GA - Full Browser E2E Suite', () => {
     // Confirmed children updates immediately from 3 to 4
     await expect(page.getByTestId('stat-confirmed-children')).toHaveText('4');
 
+    // Interactive Confirmed Children Roll-Call: cycle states, verify D1 reload persistence, and reset
+    const rollCallBox = page.getByTestId('confirmed-children-roll-call');
+    await expect(rollCallBox).toBeVisible();
+    await expect(page.getByTestId('roll-call-counts')).toHaveText('0 Checked In · 0 Collected · 4 Pending');
+
+    const emmaPill = rollCallBox.getByRole('button', { name: /^Emma \(Parent:/ });
+    const jackPill = rollCallBox.getByRole('button', { name: /^Jack \(Sibling\)/ });
+
+    await emmaPill.click();
+    await expect(emmaPill).toHaveAttribute('data-status', 'checked_in');
+    await expect(page.getByTestId('roll-call-counts')).toHaveText('1 Checked In · 0 Collected · 3 Pending');
+
+    await jackPill.click();
+    await expect(jackPill).toHaveAttribute('data-status', 'checked_in');
+    await jackPill.click();
+    await expect(jackPill).toHaveAttribute('data-status', 'departed');
+    await expect(page.getByTestId('roll-call-counts')).toHaveText('1 Checked In · 1 Collected · 2 Pending');
+
+    // Reload page and verify persisted roll-call state survives refresh
+    await page.reload();
+    await expect(page.getByTestId('confirmed-children-roll-call')).toBeVisible();
+    await expect(
+      page.getByTestId('confirmed-children-roll-call').getByRole('button', { name: /^Emma \(Parent:/ })
+    ).toHaveAttribute('data-status', 'checked_in');
+    await expect(
+      page.getByTestId('confirmed-children-roll-call').getByRole('button', { name: /^Jack \(Sibling\)/ })
+    ).toHaveAttribute('data-status', 'departed');
+
+    // Reset all roll-call statuses back to pending
+    await page.getByTestId('roll-call-reset-btn').click();
+    await page.getByTestId('roll-call-reset-confirm-btn').click();
+    await expect(page.getByTestId('roll-call-counts')).toHaveText('0 Checked In · 0 Collected · 4 Pending');
+
     // 8. Host switches policy to Invited Children Only -> Guest page hides sibling inputs
     await page.getByTestId('tab-edit').click();
     await page.locator('#evt-sibling-policy').selectOption('invited_only');

@@ -1,9 +1,19 @@
 import { serializeRsvpsToCsv } from '../../core/csv/csv.engine';
+import {
+  buildRollCallEntries,
+  doesRollCallTargetExist,
+  validateRollCallUpdate
+} from '../../core/roll-call/roll-call.engine';
 import { calculateEventStats } from '../../core/stats/stats.engine';
 import { validateAdminRsvpUpsert } from '../../core/validation/validation.engine';
-import type { AdminRsvpUpsertDto, RsvpRecord } from '../../shared/types/rsvp.types';
+import type { AdminRsvpUpsertDto, RollCallEntry, RsvpRecord } from '../../shared/types/rsvp.types';
 import { jsonError, jsonSuccess, type WorkerEnv } from '../env';
 import { getEventById } from '../repositories/event.repository';
+import {
+  listRollCallStatusesByEventId,
+  resetEventRollCallStatuses,
+  upsertRollCallStatus
+} from '../repositories/roll-call.repository';
 import {
   deleteRsvpRecord,
   getRsvpById,
@@ -11,6 +21,15 @@ import {
   listRsvpsByEventId,
   updateRsvpRecord
 } from '../repositories/rsvp.repository';
+
+async function loadEventRollCall(
+  db: D1Database,
+  eventId: string,
+  rsvps: readonly RsvpRecord[]
+): Promise<readonly RollCallEntry[]> {
+  const statusMap = await listRollCallStatusesByEventId(db, eventId);
+  return buildRollCallEntries(rsvps, statusMap);
+}
 
 export async function handleGetEventStats(eventId: string, env: WorkerEnv): Promise<Response> {
   const event = await getEventById(env.DB, eventId);
@@ -25,7 +44,38 @@ export async function handleListAdminRsvps(eventId: string, env: WorkerEnv): Pro
   if (!event) return jsonError('EVENT_NOT_FOUND', 'Birthday party event not found.', 404);
   const rsvps = await listRsvpsByEventId(env.DB, eventId);
   const stats = calculateEventStats({ expectedInvites: event.expectedInvites, rsvps });
-  return jsonSuccess({ rsvps, stats });
+  const rollCall = await loadEventRollCall(env.DB, eventId, rsvps);
+  return jsonSuccess({ rsvps, stats, rollCall });
+}
+
+export async function handleUpdateRollCallStatus(
+  eventId: string,
+  request: Request,
+  env: WorkerEnv,
+  nowUtc = new Date().toISOString()
+): Promise<Response> {
+  const event = await getEventById(env.DB, eventId);
+  if (!event) return jsonError('EVENT_NOT_FOUND', 'Birthday party event not found.', 404);
+  const body = await request.json().catch(() => null);
+  const validation = validateRollCallUpdate(body);
+  if (!validation.ok) {
+    return jsonError('INVALID_INPUT', 'Invalid roll-call status update.', 422, validation.errors);
+  }
+  const rsvp = await getRsvpById(env.DB, validation.value.rsvpId);
+  if (!rsvp || rsvp.eventId !== eventId || !doesRollCallTargetExist(rsvp, validation.value.childKind, validation.value.childIndex)) {
+    return jsonError('RSVP_NOT_FOUND', 'Confirmed child not found for this event.', 404);
+  }
+  await upsertRollCallStatus(env.DB, eventId, validation.value, nowUtc);
+  const rsvps = await listRsvpsByEventId(env.DB, eventId);
+  return jsonSuccess({ rollCall: await loadEventRollCall(env.DB, eventId, rsvps) });
+}
+
+export async function handleResetRollCall(eventId: string, env: WorkerEnv): Promise<Response> {
+  const event = await getEventById(env.DB, eventId);
+  if (!event) return jsonError('EVENT_NOT_FOUND', 'Birthday party event not found.', 404);
+  await resetEventRollCallStatuses(env.DB, eventId);
+  const rsvps = await listRsvpsByEventId(env.DB, eventId);
+  return jsonSuccess({ rollCall: await loadEventRollCall(env.DB, eventId, rsvps) });
 }
 
 export async function handleExportEventCsv(eventId: string, env: WorkerEnv): Promise<Response> {

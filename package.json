@@ -17,6 +17,7 @@
     "test:e2e": "playwright test",
     "cli:deadline": "tsx src/cli/deadline-cli.ts",
     "cli:stats": "tsx src/cli/stats-cli.ts",
+    "cli:roll-call": "tsx src/cli/roll-call-cli.ts",
     "cli:calendar": "tsx src/cli/calendar-cli.ts",
     "cli:token": "tsx src/cli/token-cli.ts",
     "db:migrate:local": "wrangler d1 migrations apply party-nest-db --local",

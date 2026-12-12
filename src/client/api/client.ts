@@ -11,7 +11,9 @@ import type {
   AdminRsvpUpsertDto,
   EventStatsSummary,
   PublicRsvpSubmitDto,
-  RsvpRecord
+  RollCallEntry,
+  RsvpRecord,
+  UpdateRollCallStatusDto
 } from '../../shared/types/rsvp.types';
 
 export interface EnrichedAdminEvent extends PartyEvent {
@@ -94,8 +96,24 @@ export const apiClient = {
       method: 'POST'
     });
   },
-  listEventRsvps(eventId: string): Promise<{ rsvps: readonly RsvpRecord[]; stats: EventStatsSummary }> {
+  listEventRsvps(
+    eventId: string
+  ): Promise<{ rsvps: readonly RsvpRecord[]; stats: EventStatsSummary; rollCall: readonly RollCallEntry[] }> {
     return requestJson(`/api/admin/events/${encodeURIComponent(eventId)}/rsvps`);
+  },
+  updateRollCallStatus(
+    eventId: string,
+    dto: UpdateRollCallStatusDto
+  ): Promise<{ rollCall: readonly RollCallEntry[] }> {
+    return requestJson(`/api/admin/events/${encodeURIComponent(eventId)}/roll-call`, {
+      method: 'PUT',
+      body: JSON.stringify(dto)
+    });
+  },
+  resetRollCall(eventId: string): Promise<{ rollCall: readonly RollCallEntry[] }> {
+    return requestJson(`/api/admin/events/${encodeURIComponent(eventId)}/roll-call`, {
+      method: 'DELETE'
+    });
   },
   createManualRsvp(eventId: string, dto: AdminRsvpUpsertDto): Promise<RsvpRecord> {
     return requestJson(`/api/admin/events/${encodeURIComponent(eventId)}/rsvps`, {

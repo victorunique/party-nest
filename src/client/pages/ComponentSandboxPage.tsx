@@ -6,8 +6,15 @@ import type {
   ThemeId,
   ThemeVariant
 } from '../../shared/types/event.types';
-import type { PublicRsvpSubmitDto, RsvpRecord } from '../../shared/types/rsvp.types';
+import type { PublicRsvpSubmitDto, RollCallEntry, RsvpRecord } from '../../shared/types/rsvp.types';
+import { ConfirmedChildrenRollCall } from '../components/ConfirmedChildrenRollCall';
 import { GuestInvitationView } from './GuestInvitePage';
+
+const INITIAL_SANDBOX_ROLL_CALL: readonly RollCallEntry[] = [
+  { key: 'sb-1:invited:0', rsvpId: 'sb-1', childKind: 'invited', childIndex: 0, displayName: 'Emma', parentName: 'Sarah', status: 'pending' },
+  { key: 'sb-1:sibling:0', rsvpId: 'sb-1', childKind: 'sibling', childIndex: 0, displayName: 'Jack (Sibling)', parentName: 'Sarah', status: 'checked_in' },
+  { key: 'sb-2:invited:0', rsvpId: 'sb-2', childKind: 'invited', childIndex: 0, displayName: 'Leo', parentName: 'Claire', status: 'departed' }
+];
 
 const SANDBOX_BASE_EVENT: Omit<PublicEventView, 'themeId' | 'themeVariant' | 'siblingPolicy' | 'rsvpState'> = {
   title: "Leo's 6th Birthday Adventure",
@@ -110,13 +117,29 @@ function SandboxToolbar(props: {
   );
 }
 
+function SandboxRollCallPreview(): React.ReactElement {
+  const [sandboxRollCall, setSandboxRollCall] = useState<readonly RollCallEntry[]>(INITIAL_SANDBOX_ROLL_CALL);
+  return (
+    <div className="mx-auto max-w-4xl px-4 pt-4">
+      <ConfirmedChildrenRollCall
+        entries={sandboxRollCall}
+        onToggleStatus={async (entry, nextStatus) => {
+          setSandboxRollCall((prev) => prev.map((c) => (c.key === entry.key ? { ...c, status: nextStatus } : c)));
+        }}
+        onResetAll={async () => {
+          setSandboxRollCall((prev) => prev.map((c) => ({ ...c, status: 'pending' })));
+        }}
+      />
+    </div>
+  );
+}
+
 export function ComponentSandboxPage(): React.ReactElement {
   const [themeId, setThemeId] = useState<ThemeId>('boys');
   const [themeVariant, setThemeVariant] = useState<ThemeVariant>('dino');
   const [siblingPolicy, setSiblingPolicy] = useState<SiblingPolicy>('siblings_welcome');
   const [isRsvpOpen, setIsRsvpOpen] = useState(true);
   const [submittedRecord, setSubmittedRecord] = useState<RsvpRecord | null>(null);
-
   const mockEvent = buildSandboxMockEvent({ themeId, themeVariant, siblingPolicy, isRsvpOpen });
 
   return (
@@ -127,6 +150,7 @@ export function ComponentSandboxPage(): React.ReactElement {
         onToggleOpen={() => { setIsRsvpOpen(!isRsvpOpen); setSubmittedRecord(null); }}
         onChangePolicy={setSiblingPolicy}
       />
+      <SandboxRollCallPreview />
       <GuestInvitationView
         event={mockEvent} publicToken="sandbox-demo-token" submittedRecord={submittedRecord}
         onSubmitRsvp={async (dto) => setSubmittedRecord(buildSandboxSubmittedRecord(dto))}

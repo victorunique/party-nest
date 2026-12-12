@@ -38,6 +38,7 @@ Organising a child's birthday party often involves handing out printed A6 invita
   - **Boys Style (`#175CD3`)**: *Dino Adventure*, *Grand Prix Racing*, *Sky Aviation*, *Super Hero*, *Building Blocks*.
   - **Girls Style (`#E86BA4` / `#C83E7B`)**: *Dolls & Toys*, *Woodland Animals*, *Dreamy Rainbow*, *Blossom Garden*, *Magical Unicorn*.
 - **Multi-Child & Multi-Sibling Name Collection**: Invited parents can dynamically add **1 or more invited children's first names** (e.g. twins) and **0 or more accompanying siblings' first names** according to the party's sibling policy (`Invited Children Only` or `Siblings Welcome`).
+- **Interactive Confirmed Children Roll-Call**: On party day, hosts can tap any confirmed child's name pill in the Admin dashboard to cycle status (`Pending` -> `Checked In` -> `Collected` -> `Pending`) with color-coded badges, live headcount counters, parent name tooltips, D1 persistence across devices, and a two-step Reset button.
 - **Simple One-Time Guest Submission + Full Host Editing**: Guests submit their RSVP in seconds without creating an account or managing edit tokens. If plans change, guests message the host via the on-page WhatsApp button, and the host can edit all fields of any RSVP directly in the Admin dashboard.
 - **Relative RSVP Deadline Offset & Read-Only Mode**: Configure deadlines relative to Party Start Time (`0` = no automatic deadline, `180` = 3h before, `1440` = 1d before, `4320` = 3d before, or custom hours). Once closed, the QR code link automatically switches to **Read-Only Mode** so parents can still check Drop-off / Collection times, venue address, map links, and download the `.ics` calendar entry on party day.
 - **Clean Private Invitation Experience**: The public invitation page (`/invite/:publicToken` and `/i/:publicToken`) carries no SaaS clutter and features a subtle responsive footer credit: **`Powered by Party Nest · Built by Victor`** on wide screens and **`Party Nest · Built by Victor`** on mobile.
@@ -49,12 +50,15 @@ Organising a child's birthday party often involves handing out printed A6 invita
 ```text
 party-nest/
 ├── migrations/
-│   └── 0001_initial_schema.sql         # Cloudflare D1 SQLite schema (events, rsvps, admin_sessions, rate_limits)
+│   ├── 0001_initial_schema.sql         # Cloudflare D1 SQLite schema (events, rsvps, admin_sessions, rate_limits)
+│   ├── 0002_remove_sibling_approval.sql # Legacy sibling policy/status normalization
+│   └── 0003_roll_call_statuses.sql     # Per-child party-day roll-call status persistence
 ├── src/
 │   ├── shared/                         # Explicit TypeScript DTO contracts, theme constants, and en-GB copy
 │   ├── core/                           # 100% Pure Functional Domain Core (zero I/O, mutation-tested)
 │   │   ├── deadline/                   # Relative deadline offset & 4-tier lifecycle priority engine
 │   │   ├── stats/                      # Multi-child & sibling roll-call aggregation engine
+│   │   ├── roll-call/                  # Interactive attendance state machine, entry builder & validator
 │   │   ├── validation/                 # Input sanitization & business rule validator
 │   │   ├── calendar/                   # RFC 5545 iCalendar (.ics) generator
 │   │   ├── csv/                        # Formula-injection-safe CSV exporter
@@ -120,6 +124,10 @@ npm run cli:calendar -- --title "Leo's 6th Party" --child "Leo" --age 6 --venue 
 npm run cli:token -- --help
 npm run cli:token -- generate-token
 npm run cli:token -- hash-passcode "PartyNest2027!"
+
+# 5. Confirmed Children Roll-Call CLI
+npm run cli:roll-call -- --help
+npm run cli:roll-call -- --next checked_in
 ```
 
 ### Frontend Isolated Manual Test UI (`/sandbox`)

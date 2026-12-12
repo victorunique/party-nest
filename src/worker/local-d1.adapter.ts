@@ -1,5 +1,5 @@
 import Database from 'better-sqlite3';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 class SqlitePreparedStatement {
@@ -74,11 +74,19 @@ class SqlitePreparedStatement {
   }
 }
 
+function applyAllMigrations(sqlite: Database.Database): void {
+  const migrationsDir = resolve(process.cwd(), 'migrations');
+  const migrationFiles = readdirSync(migrationsDir)
+    .filter((f) => f.endsWith('.sql'))
+    .sort();
+  for (const file of migrationFiles) {
+    sqlite.exec(readFileSync(resolve(migrationsDir, file), 'utf-8'));
+  }
+}
+
 export function createInMemoryD1Database(): D1Database {
   const sqlite = new Database(':memory:');
-  const migrationPath = resolve(process.cwd(), 'migrations/0001_initial_schema.sql');
-  const schemaSql = readFileSync(migrationPath, 'utf-8');
-  sqlite.exec(schemaSql);
+  applyAllMigrations(sqlite);
 
   return {
     prepare(query: string): D1PreparedStatement {

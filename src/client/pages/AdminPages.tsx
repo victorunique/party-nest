@@ -2,11 +2,18 @@ import React, { useEffect, useState } from 'react';
 import { formatEnGbDateTime } from '../../core/deadline/deadline.engine';
 import { EN_GB_COPY } from '../../shared/constants/copy.en-gb';
 import type { CreateEventDto } from '../../shared/types/event.types';
-import type { AdminRsvpUpsertDto, EventStatsSummary, RsvpRecord } from '../../shared/types/rsvp.types';
+import type {
+  AdminRsvpUpsertDto,
+  EventStatsSummary,
+  RollCallEntry,
+  RollCallStatus,
+  RsvpRecord
+} from '../../shared/types/rsvp.types';
 import { apiClient, type EnrichedAdminEvent } from '../api/client';
 import { AdminEventEditorForm, getDefaultCreateEventDto } from '../components/AdminEventEditor';
 import { AdminQrCenter } from '../components/AdminQrCenter';
 import { AdminRsvpEditModal } from '../components/AdminRsvpEditModal';
+import { ConfirmedChildrenRollCall } from '../components/ConfirmedChildrenRollCall';
 
 function AdminLoginForm(props: {
   readonly passcode: string;
@@ -185,18 +192,6 @@ function EventStatsKpiGrid({ stats }: { readonly stats: EventStatsSummary }): Re
   );
 }
 
-function ConfirmedChildrenRollCall({ names }: { readonly names: readonly string[] }): React.ReactElement | null {
-  if (names.length === 0) return null;
-  return (
-    <div className="rounded-2xl border border-blue-200 bg-blue-50/60 p-4">
-      <p className="text-xs font-bold uppercase text-blue-900">Confirmed Children Roll-Call ({names.length})</p>
-      <div className="mt-2 flex flex-wrap gap-1.5">
-        {names.map((name, i) => <span key={`${name}-${i}`} className="rounded-full bg-white px-3 py-1 text-xs font-bold text-slate-800 shadow-2xs">{name}</span>)}
-      </div>
-    </div>
-  );
-}
-
 function RsvpSiblingsRow({ rsvp }: { readonly rsvp: RsvpRecord }): React.ReactElement | null {
   if (rsvp.siblingCount === 0) return null;
   return (
@@ -273,9 +268,15 @@ function RsvpSearchAndActionsBar(props: {
   );
 }
 
-function AdminRsvpsTabView(props: {
+interface RollCallHandlers {
+  readonly onToggleRollCall: (entry: RollCallEntry, nextStatus: RollCallStatus) => Promise<void>;
+  readonly onResetRollCall: () => Promise<void>;
+}
+
+function AdminRsvpsTabView(props: RollCallHandlers & {
   readonly event: EnrichedAdminEvent;
   readonly rsvps: readonly RsvpRecord[];
+  readonly rollCall: readonly RollCallEntry[];
   readonly onOpenNewModal: () => void;
   readonly onEditRsvp: (r: RsvpRecord) => void;
   readonly onRefresh: () => Promise<void>;
@@ -286,7 +287,7 @@ function AdminRsvpsTabView(props: {
   return (
     <div className="space-y-6">
       <EventStatsKpiGrid stats={props.event.stats} />
-      <ConfirmedChildrenRollCall names={props.event.stats.confirmedChildrenNames} />
+      <ConfirmedChildrenRollCall entries={props.rollCall} onToggleStatus={props.onToggleRollCall} onResetAll={props.onResetRollCall} />
       <RsvpSearchAndActionsBar eventId={props.event.id} search={search} setSearch={setSearch} onOpenNewModal={props.onOpenNewModal} />
       <div className="space-y-3">
         {filtered.map((r) => (
@@ -348,10 +349,11 @@ function DetailTabHeader(props: { readonly tab: 'rsvps' | 'edit' | 'qr'; readonl
   );
 }
 
-function DetailTabContent(props: {
+function DetailTabContent(props: RollCallHandlers & {
   readonly tab: 'rsvps' | 'edit' | 'qr';
   readonly event: EnrichedAdminEvent;
   readonly rsvps: readonly RsvpRecord[];
+  readonly rollCall: readonly RollCallEntry[];
   readonly savingEvent: boolean;
   readonly setSavingEvent: (v: boolean) => void;
   readonly setTab: (t: 'rsvps' | 'edit' | 'qr') => void;
@@ -369,21 +371,49 @@ function DetailTabContent(props: {
   if (props.tab === 'qr') {
     return <AdminQrCenter event={props.event} onRotateToken={async () => { await apiClient.rotateEventToken(props.event.id); await props.refreshAll(); }} />;
   }
-  return <AdminRsvpsTabView event={props.event} rsvps={props.rsvps} onOpenNewModal={() => props.setEditingRsvp('new')} onEditRsvp={props.setEditingRsvp} onRefresh={props.refreshAll} />;
+  return <AdminRsvpsTabView event={props.event} rsvps={props.rsvps} rollCall={props.rollCall} onToggleRollCall={props.onToggleRollCall} onResetRollCall={props.onResetRollCall} onOpenNewModal={() => props.setEditingRsvp('new')} onEditRsvp={props.setEditingRsvp} onRefresh={props.refreshAll} />;
 }
 
-function useEventDetailPoller(eventId: string): {
+function useRollCallMutations(
+  eventId: string,
+  rollCall: readonly RollCallEntry[],
+  setRollCall: React.Dispatch<React.SetStateAction<readonly RollCallEntry[]>>
+): RollCallHandlers {
+  const onToggleRollCall = async (entry: RollCallEntry, nextStatus: RollCallStatus): Promise<void> => {
+    const prev = rollCall;
+    setRollCall(prev.map((item) => (item.key === entry.key ? { ...item, status: nextStatus } : item)));
+    try {
+      const updated = await apiClient.updateRollCallStatus(eventId, {
+        rsvpId: entry.rsvpId, childKind: entry.childKind, childIndex: entry.childIndex, status: nextStatus
+      });
+      setRollCall(updated.rollCall);
+    } catch (err) {
+      setRollCall(prev);
+      throw err;
+    }
+  };
+  const onResetRollCall = async (): Promise<void> => {
+    const updated = await apiClient.resetRollCall(eventId);
+    setRollCall(updated.rollCall);
+  };
+  return { onToggleRollCall, onResetRollCall };
+}
+
+function useEventDetailPoller(eventId: string): RollCallHandlers & {
   readonly event: EnrichedAdminEvent | null;
   readonly rsvps: readonly RsvpRecord[];
+  readonly rollCall: readonly RollCallEntry[];
   readonly refreshAll: () => Promise<void>;
 } {
   const [event, setEvent] = useState<EnrichedAdminEvent | null>(null);
   const [rsvps, setRsvps] = useState<readonly RsvpRecord[]>([]);
+  const [rollCall, setRollCall] = useState<readonly RollCallEntry[]>([]);
 
   const refreshAll = async (): Promise<void> => {
     const [evtData, rsvpData] = await Promise.all([apiClient.getAdminEvent(eventId), apiClient.listEventRsvps(eventId)]);
     setEvent(evtData);
     setRsvps(rsvpData.rsvps);
+    setRollCall(rsvpData.rollCall);
   };
 
   useEffect(() => {
@@ -392,7 +422,8 @@ function useEventDetailPoller(eventId: string): {
     return () => clearInterval(timer);
   }, [eventId]);
 
-  return { event, rsvps, refreshAll };
+  const handlers = useRollCallMutations(eventId, rollCall, setRollCall);
+  return { event, rsvps, rollCall, refreshAll, ...handlers };
 }
 
 export function AdminEventDetailPage(props: {
@@ -400,7 +431,7 @@ export function AdminEventDetailPage(props: {
   readonly initialTab?: 'rsvps' | 'edit' | 'qr';
   readonly onNavigate: (path: string) => void;
 }): React.ReactElement {
-  const { event, rsvps, refreshAll } = useEventDetailPoller(props.eventId);
+  const { event, rsvps, rollCall, onToggleRollCall, onResetRollCall, refreshAll } = useEventDetailPoller(props.eventId);
   const [tab, setTab] = useState<'rsvps' | 'edit' | 'qr'>(props.initialTab ?? 'rsvps');
   const [editingRsvp, setEditingRsvp] = useState<RsvpRecord | null | 'new'>(null);
   const [savingEvent, setSavingEvent] = useState(false);
@@ -419,7 +450,7 @@ export function AdminEventDetailPage(props: {
       <div className="mx-auto max-w-6xl space-y-6">
         <DetailTopBar event={event} onBack={() => props.onNavigate('/admin')} onPublish={async () => { await apiClient.updateEventStatus(event.id, 'published'); await refreshAll(); }} />
         <DetailTabHeader tab={tab} setTab={setTab} />
-        <DetailTabContent tab={tab} event={event} rsvps={rsvps} savingEvent={savingEvent} setSavingEvent={setSavingEvent} setTab={setTab} setEditingRsvp={setEditingRsvp} refreshAll={refreshAll} />
+        <DetailTabContent tab={tab} event={event} rsvps={rsvps} rollCall={rollCall} onToggleRollCall={onToggleRollCall} onResetRollCall={onResetRollCall} savingEvent={savingEvent} setSavingEvent={setSavingEvent} setTab={setTab} setEditingRsvp={setEditingRsvp} refreshAll={refreshAll} />
         {editingRsvp && <AdminRsvpEditModal initialRecord={editingRsvp === 'new' ? null : editingRsvp} onClose={() => setEditingRsvp(null)} onSave={handleSaveModal} />}
       </div>
     </div>

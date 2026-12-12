@@ -49,3 +49,31 @@ export interface EventStatsSummary {
   readonly awaitingReplies: number | null;
   readonly confirmedChildrenNames: readonly string[];
 }
+
+export type RollCallStatus = 'pending' | 'checked_in' | 'departed';
+
+export type RollCallChildKind = 'invited' | 'sibling';
+
+export interface RollCallEntry {
+  readonly key: string;
+  readonly rsvpId: string;
+  readonly childKind: RollCallChildKind;
+  readonly childIndex: number;
+  readonly displayName: string;
+  readonly parentName: string;
+  readonly status: RollCallStatus;
+}
+
+export interface RollCallSummary {
+  readonly total: number;
+  readonly pending: number;
+  readonly checkedIn: number;
+  readonly departed: number;
+}
+
+export interface UpdateRollCallStatusDto {
+  readonly rsvpId: string;
+  readonly childKind: RollCallChildKind;
+  readonly childIndex: number;
+  readonly status: RollCallStatus;
+}

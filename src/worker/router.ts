@@ -19,7 +19,9 @@ import {
   handleExportEventCsv,
   handleGetEventStats,
   handleListAdminRsvps,
-  handleUpdateAdminRsvp
+  handleResetRollCall,
+  handleUpdateAdminRsvp,
+  handleUpdateRollCallStatus
 } from './handlers/admin-rsvps.handler';
 import {
   handleGetPublicCalendarIcs,
@@ -78,6 +80,20 @@ async function routeAdminEventMutations(
   return null;
 }
 
+async function routeAdminRollCall(
+  method: string,
+  pathname: string,
+  request: Request,
+  env: WorkerEnv,
+  nowUtc: string
+): Promise<Response | null> {
+  const rollCallEvtId = matchParam(pathname, /^\/api\/admin\/events\/([^/]+)\/roll-call$/);
+  if (!rollCallEvtId) return null;
+  if (method === 'PUT') return handleUpdateRollCallStatus(rollCallEvtId, request, env, nowUtc);
+  if (method === 'DELETE') return handleResetRollCall(rollCallEvtId, env);
+  return null;
+}
+
 async function routeAdminEventReadsAndRsvps(
   method: string,
   pathname: string,
@@ -95,7 +111,7 @@ async function routeAdminEventReadsAndRsvps(
   if (rsvpsEvtId && method === 'GET') return handleListAdminRsvps(rsvpsEvtId, env);
   if (rsvpsEvtId && method === 'POST') return handleCreateManualRsvp(rsvpsEvtId, request, env, nowUtc);
 
-  return null;
+  return routeAdminRollCall(method, pathname, request, env, nowUtc);
 }
 
 async function routeAdminEventItem(

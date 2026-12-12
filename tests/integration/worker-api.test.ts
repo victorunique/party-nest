@@ -394,4 +394,137 @@ describe('Worker API & D1 Integration Tests (AC-01 to AC-18)', () => {
         .status
     ).toBe(422);
   });
+
+  it('persists roll-call status updates, handles duplicate child names independently, and supports reset', async () => {
+    const login = await apiCall('/api/admin/login', {
+      method: 'POST',
+      body: JSON.stringify({ passcode: 'SecretPass2027!' })
+    });
+    adminCookie = (login.headers.get('Set-Cookie') ?? '').split(';')[0] ?? '';
+
+    const createEvtRes = await apiCall('/api/admin/events', {
+      method: 'POST',
+      body: JSON.stringify({
+        title: "Leo's Roll-Call Party",
+        childName: 'Leo',
+        turningAge: 6,
+        themeId: 'boys',
+        themeVariant: 'dino',
+        timezone: 'Europe/Dublin',
+        partyStartAt: '2027-04-10T14:00:00.000Z',
+        partyEndAt: '2027-04-10T16:00:00.000Z',
+        dropoffAt: '2027-04-10T13:50:00.000Z',
+        collectionAt: '2027-04-10T16:00:00.000Z',
+        venueName: 'Jump Zone',
+        venueAddress: 'Dublin 18',
+        siblingPolicy: 'siblings_welcome',
+        rsvpOffsetMinutes: 1440
+      })
+    });
+    expect(createEvtRes.status).toBe(201);
+    const evt = ((await createEvtRes.json()) as { data: { id: string } }).data;
+
+    // Two different families both have a child named Emma
+    const rsvpARes = await apiCall(`/api/admin/events/${evt.id}/rsvps`, {
+      method: 'POST',
+      body: JSON.stringify({
+        status: 'attending',
+        invitedChildren: ['Emma'],
+        parentName: 'Alice',
+        siblings: ['Jack']
+      })
+    });
+    const rsvpA = ((await rsvpARes.json()) as { data: { id: string } }).data;
+
+    const rsvpBRes = await apiCall(`/api/admin/events/${evt.id}/rsvps`, {
+      method: 'POST',
+      body: JSON.stringify({
+        status: 'attending',
+        invitedChildren: ['Emma'],
+        parentName: 'Brenda',
+        siblings: []
+      })
+    });
+    const rsvpB = ((await rsvpBRes.json()) as { data: { id: string } }).data;
+
+    // Initial roll-call list has all 3 children as pending
+    const list1 = await apiCall(`/api/admin/events/${evt.id}/rsvps`);
+    expect(list1.status).toBe(200);
+    const body1 = (await list1.json()) as {
+      data: {
+        rollCall: readonly { key: string; displayName: string; parentName: string; status: string }[];
+      };
+    };
+    expect(body1.data.rollCall).toHaveLength(3);
+    expect(body1.data.rollCall.every((c) => c.status === 'pending')).toBe(true);
+
+    // Check in Alice's Emma only -> Brenda's Emma remains pending
+    const put1 = await apiCall(`/api/admin/events/${evt.id}/roll-call`, {
+      method: 'PUT',
+      body: JSON.stringify({
+        rsvpId: rsvpA.id,
+        childKind: 'invited',
+        childIndex: 0,
+        status: 'checked_in'
+      })
+    });
+    expect(put1.status).toBe(200);
+    const body2 = (await put1.json()) as {
+      data: { rollCall: readonly { key: string; status: string }[] };
+    };
+    expect(body2.data.rollCall.find((c) => c.key === `${rsvpA.id}:invited:0`)?.status).toBe('checked_in');
+    expect(body2.data.rollCall.find((c) => c.key === `${rsvpB.id}:invited:0`)?.status).toBe('pending');
+
+    // Mark Alice's sibling Jack as departed
+    const put2 = await apiCall(`/api/admin/events/${evt.id}/roll-call`, {
+      method: 'PUT',
+      body: JSON.stringify({
+        rsvpId: rsvpA.id,
+        childKind: 'sibling',
+        childIndex: 0,
+        status: 'departed'
+      })
+    });
+    expect(put2.status).toBe(200);
+
+    // Verify persistence on fresh GET
+    const list2 = await apiCall(`/api/admin/events/${evt.id}/rsvps`);
+    const body3 = (await list2.json()) as {
+      data: { rollCall: readonly { key: string; status: string }[] };
+    };
+    expect(body3.data.rollCall.find((c) => c.key === `${rsvpA.id}:invited:0`)?.status).toBe('checked_in');
+    expect(body3.data.rollCall.find((c) => c.key === `${rsvpA.id}:sibling:0`)?.status).toBe('departed');
+
+    // Validation & 404 checks
+    expect(
+      (
+        await apiCall(`/api/admin/events/${evt.id}/roll-call`, {
+          method: 'PUT',
+          body: JSON.stringify({ rsvpId: rsvpA.id, childKind: 'invited', childIndex: 99, status: 'checked_in' })
+        })
+      ).status
+    ).toBe(404);
+    expect(
+      (
+        await apiCall(`/api/admin/events/${evt.id}/roll-call`, {
+          method: 'PUT',
+          body: JSON.stringify({ rsvpId: '', childKind: 'invalid', childIndex: -1, status: 'bad' })
+        })
+      ).status
+    ).toBe(422);
+    expect(
+      (await apiCall('/api/admin/events/missing-evt/roll-call', { method: 'PUT', body: '{}' })).status
+    ).toBe(404);
+    expect(
+      (await apiCall('/api/admin/events/missing-evt/roll-call', { method: 'DELETE' })).status
+    ).toBe(404);
+
+    // Reset all statuses back to pending
+    const resetRes = await apiCall(`/api/admin/events/${evt.id}/roll-call`, { method: 'DELETE' });
+    expect(resetRes.status).toBe(200);
+    const resetBody = (await resetRes.json()) as {
+      data: { rollCall: readonly { status: string }[] };
+    };
+    expect(resetBody.data.rollCall.every((c) => c.status === 'pending')).toBe(true);
+  });
 });

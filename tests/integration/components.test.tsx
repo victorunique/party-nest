@@ -9,6 +9,7 @@ import {
 } from '../../src/client/components/AdminEventEditor';
 import { AdminQrCenter } from '../../src/client/components/AdminQrCenter';
 import { AdminRsvpEditModal } from '../../src/client/components/AdminRsvpEditModal';
+import { ConfirmedChildrenRollCall } from '../../src/client/components/ConfirmedChildrenRollCall';
 import { DynamicNameListInput } from '../../src/client/components/DynamicNameListInput';
 import { GuestInvitationView } from '../../src/client/pages/GuestInvitePage';
 import { ThemeIllustration } from '../../src/client/themes/ThemeIllustration';
@@ -521,6 +522,81 @@ describe('React Component Integration Tests', () => {
       expect.objectContaining({
         themeVariant: 'custom'
       })
+    );
+  });
+
+  it('ConfirmedChildrenRollCall cycles statuses on click, shows live counts, handles errors, and supports reset', async () => {
+    const entries = [
+      {
+        key: 'r1:invited:0',
+        rsvpId: 'r1',
+        childKind: 'invited' as const,
+        childIndex: 0,
+        displayName: 'Emma',
+        parentName: 'Sarah',
+        status: 'pending' as const
+      },
+      {
+        key: 'r1:sibling:0',
+        rsvpId: 'r1',
+        childKind: 'sibling' as const,
+        childIndex: 0,
+        displayName: 'Jack (Sibling)',
+        parentName: 'Sarah',
+        status: 'checked_in' as const
+      },
+      {
+        key: 'r2:invited:0',
+        rsvpId: 'r2',
+        childKind: 'invited' as const,
+        childIndex: 0,
+        displayName: 'Leo',
+        parentName: 'Claire',
+        status: 'departed' as const
+      }
+    ];
+    const onToggle = vi.fn().mockResolvedValue(undefined);
+    const onReset = vi.fn().mockResolvedValue(undefined);
+
+    render(
+      <ConfirmedChildrenRollCall
+        entries={entries}
+        onToggleStatus={onToggle}
+        onResetAll={onReset}
+      />
+    );
+
+    expect(screen.getByTestId('roll-call-counts')).toHaveTextContent('1 Checked In · 1 Collected · 1 Pending');
+
+    const emmaPill = screen.getByTestId('roll-call-pill-r1:invited:0');
+    expect(emmaPill).toHaveAttribute('title', 'Parent: Sarah · Tap to mark Checked In');
+    fireEvent.click(emmaPill);
+    await waitFor(() =>
+      expect(onToggle).toHaveBeenCalledWith(entries[0], 'checked_in')
+    );
+
+    const jackPill = screen.getByTestId('roll-call-pill-r1:sibling:0');
+    fireEvent.click(jackPill);
+    await waitFor(() =>
+      expect(onToggle).toHaveBeenCalledWith(entries[1], 'departed')
+    );
+
+    const leoPill = screen.getByTestId('roll-call-pill-r2:invited:0');
+    fireEvent.click(leoPill);
+    await waitFor(() =>
+      expect(onToggle).toHaveBeenCalledWith(entries[2], 'pending')
+    );
+
+    // Inline two-step reset confirmation
+    fireEvent.click(screen.getByTestId('roll-call-reset-btn'));
+    fireEvent.click(screen.getByTestId('roll-call-reset-confirm-btn'));
+    await waitFor(() => expect(onReset).toHaveBeenCalledTimes(1));
+
+    // Error handling when onToggle rejects
+    onToggle.mockRejectedValueOnce(new Error('Network error'));
+    fireEvent.click(emmaPill);
+    await waitFor(() =>
+      expect(screen.getByRole('alert')).toHaveTextContent('Network error')
     );
   });
 });
